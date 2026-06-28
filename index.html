@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Armonía para Guitarra · Fase 3</title>
+<style>
+  :root{--bg:#0f1320;--bg2:#161b2c;--card:#1c2233;--card2:#232a3e;--txt:#e8ecf5;--muted:#9aa6c2;--line:#2c3550;--accent:#5b8cff;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  header{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#11162a,#0f1320);border-bottom:1px solid var(--line);padding:10px 14px;}
+  .brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .brand h1{font-size:17px;margin:0;font-weight:700;}
+  .brand .tag{font-size:11px;color:var(--muted);background:var(--card);padding:2px 8px;border-radius:20px;}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;}
+  .grp{display:flex;align-items:center;gap:6px;background:var(--card);padding:5px 8px;border-radius:12px;border:1px solid var(--line);}
+  .grp label{font-size:11px;color:var(--muted);}
+  .seg{display:flex;background:var(--bg2);border-radius:10px;overflow:hidden;border:1px solid var(--line);}
+  .seg button{background:transparent;color:var(--muted);border:0;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;min-height:34px;}
+  .seg button.on{background:var(--accent);color:#fff;}
+  select,input[type=number]{background:var(--bg2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-size:14px;min-height:34px;}
+  .toggle{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:13px;color:var(--muted);}
+  .toggle .sw{width:38px;height:22px;background:var(--bg2);border:1px solid var(--line);border-radius:20px;position:relative;transition:.15s;}
+  .toggle .sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:.15s;}
+  .toggle.on .sw{background:var(--accent);border-color:var(--accent);}
+  .toggle.on .sw::after{left:18px;background:#fff;}
+
+  main{max-width:1240px;margin:0 auto;padding:14px;display:grid;grid-template-columns:1.1fr .9fr;gap:14px;}
+  @media(max-width:900px){main{grid-template-columns:1fr;}}
+  .panel{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:14px;}
+  .panel h2{margin:0 0 4px;font-size:14px;}
+  .panel .sub{font-size:12px;color:var(--muted);margin:0 0 10px;}
+
+  .tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;}
+  .tabs button{flex:1;min-width:90px;background:var(--card);border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:9px 6px;font-size:12.5px;font-weight:700;cursor:pointer;}
+  .tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;}
+  @media(max-width:520px){.grid2{grid-template-columns:1fr;}}
+  .chordbtn{position:relative;text-align:left;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--fc,#888);border-radius:12px;padding:10px 12px;cursor:pointer;color:var(--txt);min-height:60px;transition:.12s;display:flex;flex-direction:column;gap:2px;}
+  .chordbtn:active{transform:scale(.97);}
+  .chordbtn .top{display:flex;align-items:center;gap:8px;}
+  .chordbtn .rom{font-weight:800;font-size:14px;color:var(--fc);}
+  .chordbtn .nm{font-size:18px;font-weight:700;}
+  .chordbtn .fn{font-size:11px;color:var(--muted);}
+  .chordbtn .plus{position:absolute;right:9px;top:9px;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px;}
+  .intent{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;}
+  .intentbtn{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;color:var(--txt);}
+  .intentbtn:active{transform:scale(.97);}
+  .intentbtn .ti{font-size:15px;font-weight:800;margin-bottom:3px;}
+  .intentbtn .td{font-size:11px;color:var(--muted);line-height:1.4;}
+  .intentbtn .tp{font-size:11px;color:var(--accent);margin-top:6px;font-weight:700;}
+  .legend{margin-top:12px;display:flex;flex-wrap:wrap;gap:7px;}
+  .legend .lg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);background:var(--card);padding:3px 8px;border-radius:20px;}
+  .legend .dot{width:10px;height:10px;border-radius:50%;}
+
+  .rightcol{display:flex;flex-direction:column;gap:14px;}
+  #maestroPanel{position:sticky;top:120px;}
+  .intentbtn.sel{border-color:var(--accent);background:#1b2540;}
+  .circlewrap{display:flex;flex-direction:column;align-items:center;}
+  .circlewrap svg{max-width:330px;width:100%;height:auto;}
+  .cofnote{font-size:11px;color:var(--muted);margin-top:8px;text-align:center;line-height:1.5;}
+
+  .board-sec{max-width:1240px;margin:0 auto;padding:0 14px 30px;}
+  .board-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 12px;}
+  .board-head .ttl{font-size:15px;font-weight:700;margin-right:auto;}
+  .stratseg button{padding:6px 9px;font-size:11.5px;}
+  .capoinfo{font-size:12px;color:#ffd66b;font-weight:600;}
+  .btn{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 13px;font-size:13px;font-weight:600;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:6px;}
+  .btn:active{transform:scale(.97);}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .btn.danger{background:#d23b4a;border-color:#e0566a;color:#fff;font-weight:700;}
+  .btn.danger:hover{background:#e0455a;}
+  .btn.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .soundpanel{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-bottom:12px;}
+  .num{width:56px;}
+  .board{display:flex;gap:0;overflow-x:auto;padding:8px 2px 14px;align-items:stretch;-webkit-overflow-scrolling:touch;}
+  .board:empty::after{content:"Elige una intención o añade acordes arriba para construir tu progresión…";color:var(--muted);font-size:13px;padding:30px 6px;}
+  .pcard{flex:0 0 auto;width:158px;background:var(--bg2);border:1px solid var(--line);border-top:5px solid var(--fc,#888);border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;}
+  .pcard.playing{outline:2px solid #fff;}
+  .pcard.sel{outline:2px solid var(--accent);}
+  .pcard{cursor:pointer;}
+  .pcard .ph{display:flex;align-items:center;gap:6px;width:100%;}
+  .pcard .prom{font-size:11px;font-weight:800;color:var(--fc);}
+  .pcard .pnm{font-size:18px;font-weight:700;margin-left:auto;}
+  .pcard .pz{font-size:10px;color:var(--muted);}
+  .pcard .prow{display:flex;gap:6px;margin-top:4px;}
+  .pcard .ic{background:var(--card2);border:1px solid var(--line);border-radius:8px;width:34px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;}
+  .pcard .dragh{cursor:grab;touch-action:none;color:var(--muted);font-size:16px;}
+  .pcard.dragging{opacity:.5;outline:2px dashed var(--accent);}
+  .exparea{width:100%;min-height:180px;background:var(--bg2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:12px;resize:vertical;}
+  .pcard .x{position:absolute;top:-8px;right:-8px;background:#3a1620;color:#ff9a9a;border:1px solid #7a2333;border-radius:50%;width:20px;height:20px;font-size:13px;line-height:18px;text-align:center;cursor:pointer;}
+  .conn{flex:0 0 auto;width:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 4px;gap:3px;}
+  .conn .arrow{font-size:20px;color:var(--accent);line-height:1;}
+  .conn .named{font-size:11px;font-weight:700;color:#ffd66b;line-height:1.25;}
+  .conn .mot{font-size:10px;color:var(--muted);line-height:1.3;}
+  .conn .ct{font-size:9.5px;color:#7FB3C9;}
+
+  .modal{position:fixed;inset:0;z-index:50;background:rgba(8,10,18,.7);display:flex;align-items:center;justify-content:center;padding:14px;}
+  .modal.hidden{display:none;}
+  .modalcard{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px;max-width:620px;width:100%;max-height:90vh;overflow:auto;}
+  .ch-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .ch-head .big{font-size:24px;font-weight:800;}
+  .ch-head .badge{font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;color:#0f1320;}
+  .ch-head .close{margin-left:auto;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:16px;}
+  .notes{margin:8px 0 4px;display:flex;gap:6px;flex-wrap:wrap;}
+  .notes .nt{font-size:12px;padding:3px 8px;border-radius:8px;background:var(--card);border:1px solid var(--line);}
+  .notes .nt.root{background:#3a2f12;border-color:#7a5e1d;color:#ffd66b;}
+  .why{font-size:12px;color:var(--muted);margin:8px 0 12px;line-height:1.5;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;}
+  .playrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+  .maindisp{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px;align-items:center;}
+  .filters .seg button{padding:6px 10px;font-size:12px;}
+  .filters .frsel{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;}
+  .carousel{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 4px;margin-top:6px;-webkit-overflow-scrolling:touch;}
+  .vcard{flex:0 0 auto;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;text-align:center;}
+  .vcard.sel{border-color:var(--accent);background:#1b2540;}
+  .vcard .vlabel{font-size:10px;color:var(--muted);margin-top:3px;}
+  .count{font-size:12px;color:var(--muted);margin-top:6px;}
+  .muted{color:var(--muted);font-size:12px;}
+  svg text{font-family:inherit;}
+  .modbox{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;}
+  .modbox .mt{font-weight:700;font-size:13px;margin-bottom:6px;}
+  .modrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .modinfo{font-size:11.5px;color:#ffd66b;margin-top:8px;line-height:1.5;}
+  .usage{font-size:13px;line-height:1.6;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;}
+  .gchips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0;}
+  .gchips .ar{color:var(--accent);font-size:18px;}
+  .gchip{background:var(--card);border:1px solid var(--line);border-bottom:4px solid var(--fc,#888);border-radius:10px;padding:7px 10px;text-align:center;min-width:52px;}
+  .gchip .gr{font-size:10px;font-weight:800;color:var(--fc);}
+  .gchip .gn{font-size:15px;font-weight:700;}
+  .tblwrap{overflow-x:auto;padding-bottom:6px;}
+  .thead{display:flex;gap:6px;margin-bottom:12px;}
+  .tcell{flex:0 0 auto;min-width:60px;background:var(--card);border:1px solid var(--line);border-bottom:4px solid var(--fc,#888);border-radius:10px;padding:6px;text-align:center;}
+  .tcell.sec{border:2px dashed #EF4444;background:#241319;cursor:pointer;}
+  .tcell.sec:active{transform:scale(.96);}
+  .tcell .tr{font-size:10px;font-weight:800;color:var(--fc,#ddd);}
+  .tcell.sec .tr{color:#ff8a6a;}
+  .tcell .tn{font-size:14px;font-weight:700;}
+  .trow{display:flex;align-items:center;gap:8px;margin:8px 0;}
+  .trow .tar{color:#EF4444;font-size:18px;}
+  .tchar{font-style:italic;}
+  .transrow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+  .tbtn{background:var(--card);border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;min-height:34px;}
+  .tbtn.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+  footer{max-width:1240px;margin:0 auto;padding:0 14px 24px;color:var(--muted);font-size:11px;}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><h1>🎸 Armonía para Guitarra</h1><span class="tag">Prototipo · Fase 3</span></div>
+  <div class="controls">
+    <div class="grp"><label>Tónica</label><select id="tonic"></select></div>
+    <div class="grp"><label>Modo</label><select id="modeSel"></select></div>
+    <div class="toggle" id="tg7"><span class="sw"></span><span>Con 7ª</span></div>
+    <div class="grp"><label>Mástil</label><div class="seg" id="labelSeg"><button data-lm="finger" class="on">👆 Dedos</button><button data-lm="note">🎵 Notas</button></div></div>
+    <div class="grp"><label>Notas</label><div class="seg" id="langSeg"><button data-lang="es" class="on">ES</button><button data-lang="en">EN</button></div></div>
+  </div>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="tabs" id="builderTabs">
+      <button data-tab="intent" class="on">💭 Qué transmitir</button>
+      <button data-tab="diatonic">🎹 Acordes</button>
+      <button data-tab="spice">🌶️ Recursos</button>
+      <button data-tab="table">📊 Tabla</button>
+      <button data-tab="maestros">🎓 Maestros</button>
+    </div>
+    <div id="tabBody"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <div class="rightcol">
+  <section class="panel" id="maestroPanel" style="display:none"></section>
+  <section class="panel" id="circlePanel">
+    <h2>Círculo de quintas</h2>
+    <p class="sub">Tu tonalidad está iluminada. El recorrido numerado es tu progresión: ves cómo te mueves de un acorde a otro (clave para modular).</p>
+    <div class="circlewrap"><div id="circle"></div><div class="cofnote" id="cofnote"></div></div>
+    <div class="modbox">
+      <div class="mt">🔀 Modular a otra tonalidad</div>
+      <div class="modrow">
+        <span class="muted">Destino:</span>
+        <select id="modKey"></select>
+        <div class="seg" id="modModeSeg"><button data-m="major" class="on">Mayor</button><button data-m="minor">menor</button></div>
+        <button class="btn primary" id="modGo">Sugerir puente</button>
+      </div>
+      <div class="modinfo" id="modInfo">Añade el puente (pivote → V7 → I nueva) y cambia de tonalidad para seguir componiendo allí.</div>
+    </div>
+  </section>
+  </div>
+</main>
+
+<section class="board-sec">
+  <div class="board-head">
+    <span class="ttl">🎵 Tu progresión</span>
+    <span class="muted">Cómo tocarla:</span>
+    <select id="stratSel" title="Cómo se eligen las posiciones de los acordes">
+      <option value="auto">Auto (fácil)</option>
+      <option value="zone">Misma zona</option>
+      <option value="barre">Cejilla</option>
+      <option value="capo">Abiertos + capo</option>
+      <optgroup label="Shell chords (R-3-7)">
+        <option value="shellzone">Shell · misma zona</option>
+        <option value="shell6">Shell · raíz en 6ª</option>
+        <option value="shell5">Shell · raíz en 5ª</option>
+        <option value="shell4">Shell · raíz en 4ª</option>
+      </optgroup>
+    </select>
+    <span class="capoinfo" id="capoInfo"></span>
+    <button class="btn primary" id="playProg">▶ Tocar</button>
+    <button class="btn" id="stopProg">⏹ Parar</button>
+    <button class="btn" id="soundBtn">🔊 Sonido</button>
+    <button class="btn" id="exportBtn">📋 Exportar</button>
+    <button class="btn" id="importBtn">📥 Importar</button>
+    <button class="btn danger" id="clearProg">🗑 Vaciar</button>
+  </div>
+  <div class="soundpanel" id="soundPanel" style="display:none">
+    <div class="grp"><label>Timbre</label>
+      <select id="timbreSel">
+        <option value="guitar">🎸 Guitarra</option>
+        <option value="nylon">🪕 Guitarra nylon</option>
+        <option value="piano">🎹 Piano</option>
+        <option value="rhodes">🎶 Rhodes</option>
+        <option value="cuerdas">🎻 Cuerdas</option>
+        <option value="organo">🎹 Órgano</option>
+        <option value="campana">🔔 Campana</option>
+        <option value="sinte">🎛️ Sinte</option>
+      </select>
+    </div>
+    <div class="grp"><label>Tempo (BPM)</label><input class="num" type="number" id="bpm" value="90" min="40" max="200"></div>
+    <div class="grp"><label>Duración por acorde</label>
+      <select id="durSel">
+        <option value="1.5">Corta ♩</option>
+        <option value="2" selected>Normal ♩♩</option>
+        <option value="4">Larga ♩♩♩♩</option>
+        <option value="6">Muy larga</option>
+      </select>
+    </div>
+    <div class="grp"><label>Modo</label>
+      <select id="playStyle">
+        <option value="strum">🎸 Rasgueo</option>
+        <option value="up">↑ Arpegio asc.</option>
+        <option value="down">↓ Arpegio desc.</option>
+        <option value="updown">↕ Arpegio vaivén</option>
+        <option value="bass">👍 Bajo + acorde</option>
+      </select>
+    </div>
+    <div class="grp"><label>Velocidad arpegio</label>
+      <select id="arpSpeed">
+        <option value="2">Lento</option>
+        <option value="3" selected>Medio</option>
+        <option value="4">Rápido</option>
+        <option value="6">Turbo</option>
+      </select>
+    </div>
+  </div>
+  <div class="board" id="board"></div>
+</section>
+<footer>Afinación estándar EADGBe · audio sintetizado (offline). Digitaciones orientativas.</footer>
+
+<div class="modal hidden" id="modal"><div class="modalcard" id="modalcard"></div></div>
+
+<script>
+/* ===== 1) TEORÍA ===== */
+const LETTERS=['C','D','E','F','G','A','B'];
+const LETTER_PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const SPN_SHARP=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const SPN_FLAT =['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const ES_LETTER={C:'Do',D:'Re',E:'Mi',F:'Fa',G:'Sol',A:'La',B:'Si'};
+const MAJOR_TONICS=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+const MINOR_TONICS=['C','C#','D','D#','E','F','F#','G','G#','A','Bb','B'];
+const SCALE_INTERVALS={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10],
+  lidio:[0,2,4,6,7,9,11],mixolidio:[0,2,4,5,7,9,10],dorico:[0,2,3,5,7,9,10],frigio:[0,1,3,5,7,8,10],locrio:[0,1,3,5,6,8,10]};
+// orden por luminosidad (de claro a oscuro). 'major'=Jónico, 'minor'=Eólico
+const MODE_ORDER=['lidio','major','mixolidio','dorico','minor','frigio','locrio'];
+const MODE_INFO={
+  lidio:{label:'Lidio',parent:'major',char:6,charTxt:'#4',relOff:7,tip:'el más luminoso. Haz sonar el #4 junto a la tónica para que "vuele".'},
+  major:{label:'Mayor (Jónico)',parent:'major',char:null,relOff:0,tip:'la escala mayor de toda la vida.'},
+  mixolidio:{label:'Mixolidio',parent:'major',char:10,charTxt:'b7',relOff:5,tip:'mayor pero con b7: rock luminoso sin dominante clásica (I–bVII–IV).'},
+  dorico:{label:'Dórico',parent:'minor',char:9,charTxt:'6 natural',relOff:10,tip:'menor con la 6 mayor: melancolía "esperanzadora" (i–IV).'},
+  minor:{label:'menor (Eólico)',parent:'minor',char:null,relOff:3,tip:'la escala menor natural.'},
+  frigio:{label:'Frigio',parent:'minor',char:1,charTxt:'b2',relOff:8,tip:'menor con b2: tensión española/oscura (i–bII).'},
+  locrio:{label:'Locrio',parent:'minor',char:6,charTxt:'b5',relOff:1,tip:'el más oscuro: su tónica es de 5ª disminuida, casi no reposa.'}
+};
+function modeParent(m){return (MODE_INFO[m]?MODE_INFO[m].parent:m)||'major';}
+function isPlainMode(m){return m==='major'||m==='minor';}
+const QUAL_INT={maj:[0,4,7],min:[0,3,7],dim:[0,3,6],aug:[0,4,8],'7':[0,4,7,10],maj7:[0,4,7,11],m7:[0,3,7,10],m7b5:[0,3,6,10],dim7:[0,3,6,9],sus4:[0,5,7],sus2:[0,2,7],'7sus4':[0,5,7,10],'6':[0,4,7,9],m6:[0,3,7,9],add9:[0,2,4,7],madd9:[0,2,3,7],'9':[0,2,4,7,10],mmaj7:[0,3,7,11],'7#9':[0,4,7,10,3]};
+const FUNC={
+  tonicMajor:{c:'#3FB950',e:'🏠☀️',label:'Tónica · reposo luminoso',why:'El I grado. Máximo reposo y luz: la "casa" a la que todo quiere volver.'},
+  tonicMinor:{c:'#3FB950',e:'🏠🌙',label:'Tónica menor · reposo triste',why:'Reposo, pero en menor: oscuridad, paz triste. La "casa menor".'},
+  subdominant:{c:'#3B82F6',e:'🪽',label:'Subdominante · elevación',why:'El IV nos eleva e ilumina: super-elevación (alas). IV→I es la cadencia "amén".'},
+  subLeve:{c:'#4F93E0',e:'💧',label:'Subdominante leve',why:'El ii: eleva pero baja por ser menor. Un "umpf" emocional leve, estrujar el paño.'},
+  ambiguous:{c:'#9aa6c2',e:'❔',label:'Ambiguo',why:'El iii cambia de rol según su vecino: si ☀ hace de tónica, si 🌙 de dominante.'},
+  dominant:{c:'#EF4444',e:'🚀',label:'Dominante · tensión',why:'Tensión narrativa (cohete): "¿y ahora qué?". Con 7ª se le suma tensión disonante (tritono).'},
+  leading:{c:'#D7263D',e:'🚀💥',label:'Sensible · tensión estridente',why:'El viiº (5ª dis.): aún más estridente que el V7.'},
+  elevacion:{c:'#E0A458',e:'🌌',label:'Préstamo · elevación',why:'Acorde Mayor prestado del modo menor (tonalidad extendida).'},
+  subtonic:{c:'#E8814A',e:'🌌',label:'Subtónica',why:'El VII Mayor del menor natural. Empuja, pero más suave que la sensible.'},
+  secondary:{c:'#EF4444',e:'🚀',label:'Dominante secundaria',why:'El V7 "invitado" del acorde siguiente: tensión (cohete) dirigida hacia él.'},
+  secsecond:{c:'#4F93E0',e:'🎫',label:'Segundo secundario',why:'El ii de la tonalidad del objetivo: prepara la dominante secundaria (ii–V/x–x).'},
+  sus:{c:'#C9A24B',e:'⏳',label:'Sus4 · expectativa',why:'Sustituye la 3ª por la 4ª. Crea expectativa y suele resolver: Vsus4→V→I.'},
+  borrowed:{c:'#E0A458',e:'🌌',label:'Préstamo (tonalidad extendida)',why:'Acorde del modo menor homónimo. Sabor distante (bIII–bVI–bVII).'}
+};
+const MAJOR_DEGREES=[{rom:'I',func:'tonicMajor'},{rom:'ii',func:'subLeve'},{rom:'iii',func:'ambiguous'},{rom:'IV',func:'subdominant'},{rom:'V',func:'dominant'},{rom:'vi',func:'tonicMinor'},{rom:'viiº',func:'leading'}];
+const MINOR_DEGREES=[{rom:'i',func:'tonicMinor'},{rom:'iiº',func:'subLeve'},{rom:'III',func:'tonicMajor'},{rom:'iv',func:'subdominant'},{rom:'v',func:'dominant'},{rom:'VI',func:'elevacion'},{rom:'VII',func:'subtonic'}];
+const SECDOM_CHAR={ii:'melancólico',iii:'poco usado',IV:'solemne',V:'solemne',vi:'épico'};
+
+function parseNote(name){let letter=name[0],acc=0;for(let i=1;i<name.length;i++){if(name[i]==='#')acc++;else if(name[i]==='b')acc--;}return{letter,acc,pc:((LETTER_PC[letter]+acc)%12+12)%12};}
+function accStr(n){return n>0?'#'.repeat(n):(n<0?'b'.repeat(-n):'');}
+function esName(raw){const p=parseNote(raw);return ES_LETTER[p.letter]+accStr(p.acc);}
+function buildScale(tonicName,mode){const t=parseNote(tonicName);const ints=SCALE_INTERVALS[mode];const li=LETTERS.indexOf(t.letter);
+  return ints.map((iv,i)=>{const letter=LETTERS[(li+i)%7];const pc=(t.pc+iv)%12;let acc=((pc-LETTER_PC[letter])%12+12)%12;if(acc>6)acc-=12;return{letter,acc,pc,name:letter+accStr(acc)};});}
+function chordQuality(third,fifth,seventh){const t=(third%12+12)%12,f=(fifth%12+12)%12;let base;
+  if(t===4&&f===7)base='maj';else if(t===3&&f===7)base='min';else if(t===3&&f===6)base='dim';else if(t===4&&f===8)base='aug';else base='maj';
+  if(seventh==null)return base;const s=(seventh%12+12)%12;
+  if(base==='maj')return s===11?'maj7':(s===10?'7':'maj');if(base==='min')return s===10?'m7':'min';if(base==='dim')return s===10?'m7b5':(s===9?'dim7':'dim');return base;}
+function qualSuffix(q,lang){const es=lang==='es';return {maj:'',min:es?' m':'m',dim:es?' dim':'dim',aug:es?' aug':'aug','7':'7',maj7:es?' maj7':'maj7',m7:es?' m7':'m7',m7b5:es?' m7b5':'m7b5',dim7:es?' dim7':'dim7',sus4:'sus4',sus2:'sus2','7sus4':'7sus4','6':'6',m6:es?' m6':'m6',add9:'add9',madd9:es?' m(add9)':'m(add9)','9':'9',mmaj7:es?' m(maj7)':'m(maj7)','7#9':'7#9'}[q]??'';}
+function chordName(rootName,q,lang){return (lang==='es'?esName(rootName):rootName)+qualSuffix(q,lang);}
+function tonicNameFor(pc,mode){return (modeParent(mode)==='major'?MAJOR_TONICS:MINOR_TONICS)[pc];}
+function currentScale(){return buildScale(tonicNameFor(state.tonicPc,state.mode),state.mode);}
+function bestRootName(pc){const f=currentScale().find(n=>n.pc===pc);if(f)return f.name;const flat=/b/.test(tonicNameFor(state.tonicPc,state.mode));return (flat?SPN_FLAT:SPN_SHARP)[pc];}
+function makeChord(rootPc,quality,rom,funcKey,extra){const pcs=new Set(QUAL_INT[quality].map(iv=>(rootPc+iv)%12));const fn=FUNC[funcKey];const rn=extra&&extra.rootName?extra.rootName:bestRootName(rootPc);
+  return {rom,func:funcKey,fc:fn.c,emo:fn.e,fnLabel:(extra&&extra.fnLabel)||fn.label,why:(extra&&extra.why)||fn.why,rootName:rn,rootPc,quality,pcs,name:chordName(rn,quality,state.lang)};}
+const ROMC=['I','bII','II','bIII','III','IV','bV','V','bVI','VI','bVII','VII'];
+function modalDegree(i,root,q){const iv=((root.pc-state.tonicPc)%12+12)%12;const minorish=(q==='min'||q==='dim'||q==='m7'||q==='m7b5'||q==='dim7');
+  let rom=(iv===6&&modeParent(state.mode)==='major')?'#IV':ROMC[iv];if(minorish)rom=rom.toLowerCase();if(q==='dim'||q==='m7b5')rom+='°';
+  let func;if(i===0)func=minorish?'tonicMinor':'tonicMajor';else if(iv===7)func='dominant';else if(iv===5)func='subdominant';else if(iv===2)func='subLeve';else func='ambiguous';
+  return {rom,func};}
+function diatonicChords(){const scale=currentScale();const sev=state.sevenths;const plain=isPlainMode(state.mode);const degs=state.mode==='major'?MAJOR_DEGREES:MINOR_DEGREES;
+  return scale.map((root,i)=>{const third=scale[(i+2)%7],fifth=scale[(i+4)%7],s7=scale[(i+6)%7];const pcs=new Set([root.pc,third.pc,fifth.pc]);let sevInt=null;
+    if(sev){sevInt=((s7.pc-root.pc)%12+12)%12;pcs.add(s7.pc);}
+    const q=chordQuality(((third.pc-root.pc)%12+12)%12,((fifth.pc-root.pc)%12+12)%12,sev?sevInt:null);
+    const d=plain?degs[i]:modalDegree(i,root,q);const fn=FUNC[d.func];
+    return {rom:d.rom,func:d.func,fc:fn.c,emo:fn.e,fnLabel:fn.label,why:fn.why,degIndex:i,rootName:root.name,rootPc:root.pc,quality:q,pcs,name:chordName(root.name,q,state.lang)};});}
+function secondaryDominants(){const dia=diatonicChords();const out=[];dia.forEach(ch=>{if(ch.degIndex===0||ch.quality==='dim'||ch.quality==='m7b5')return;const root=(ch.rootPc+7)%12;const ch2=SECDOM_CHAR[ch.rom]?(' · '+SECDOM_CHAR[ch.rom]):'';
+  out.push(makeChord(root,'7','V7/'+ch.rom,'secondary',{fnLabel:'Dominante secundaria'+ch2,why:'V7 de '+ch.name+': crea tensión que resuelve en '+ch.rom+' ('+ch.name+').'}));});return out;}
+function secondarySeconds(){const dia=diatonicChords();const out=[];dia.forEach(ch=>{if(ch.degIndex===0||ch.quality==='dim'||ch.quality==='m7b5')return;const root=(ch.rootPc+2)%12;
+  out.push(makeChord(root,state.sevenths?'m7':'min','ii/'+ch.rom,'secsecond',{fnLabel:'Segundo secundario',why:'El ii de '+ch.name+'. Úsalo antes de V7/'+ch.rom+' (ii–V–'+ch.rom+').'}));});return out;}
+function susChords(){const dia=diatonicChords();const pick=['I','IV','V','i','iv','v'];const out=[];dia.forEach(ch=>{if(!pick.includes(ch.rom))return;const q=state.sevenths&&(ch.rom==='V'||ch.rom==='v')?'7sus4':'sus4';
+  out.push(makeChord(ch.rootPc,q,ch.rom+'sus4','sus',{why:(ch.rom==='V'||ch.rom==='v')?'Vsus4 → V → I: prepara la dominante creando expectativa.':'Sustituye la 3ª por la 4ª: suspensión que pide resolver.'}));});return out;}
+function borrowedChords(){const t=state.tonicPc;const out=[];if(state.mode==='major'){
+  out.push(makeChord((t+3)%12,state.sevenths?'maj7':'maj','bIII','borrowed',{rootName:SPN_FLAT[(t+3)%12],why:'bIII prestado del menor. I–bIII–I suena estratosférico.'}));
+  out.push(makeChord((t+8)%12,state.sevenths?'maj7':'maj','bVI','borrowed',{rootName:SPN_FLAT[(t+8)%12],why:'bVI prestado del menor: elevación distante y oscura.'}));
+  out.push(makeChord((t+10)%12,state.sevenths?'7':'maj','bVII','borrowed',{rootName:SPN_FLAT[(t+10)%12],why:'bVII prestado del menor: empuje rockero hacia el I.'}));
+  out.push(makeChord((t+5)%12,state.sevenths?'m7':'min','iv','borrowed',{why:'iv menor prestado: tras el IV Mayor, ese giro melancólico.'}));
+}else{
+  out.push(makeChord((t+7)%12,'7','V7 (mayorizado)','dominant',{fnLabel:'Dominante mayorizada',why:'En menor, el V7 viene de la menor armónica: resolución mucho más fuerte que el v menor.'}));
+  out.push(makeChord((t+1)%12,'maj','bII (napolitana)','borrowed',{rootName:SPN_FLAT[(t+1)%12],why:'Acorde napolitano: subdominante prestada, dramática, antes de la dominante.'}));
+}return out;}
+
+/* ===== 2) INTENCIONES ===== */
+function majChord(degIndex,quality,rom,funcKey,extra){const scale=buildScale(MAJOR_TONICS[state.tonicPc],'major');const root=scale[degIndex];const q=quality||['maj','min','min','maj','maj','min','dim'][degIndex];const fn=FUNC[funcKey||MAJOR_DEGREES[degIndex].func];const pcs=new Set(QUAL_INT[q].map(iv=>(root.pc+iv)%12));
+  return {rom:rom||MAJOR_DEGREES[degIndex].rom,func:funcKey||MAJOR_DEGREES[degIndex].func,fc:fn.c,emo:fn.e,fnLabel:(extra&&extra.fnLabel)||fn.label,why:(extra&&extra.why)||fn.why,rootName:root.name,rootPc:root.pc,quality:q,pcs,name:chordName(root.name,q,state.lang)};}
+function absChord(rootPc,quality,rom,funcKey,extra){const c=makeChord(rootPc,quality,rom,funcKey,extra);if(extra&&extra.rootName){c.rootName=extra.rootName;c.name=chordName(extra.rootName,quality,state.lang);}return c;}
+const INTENTS=[
+  {id:'cuatro',ti:'🎸 Los 4 acordes del pop',td:'I–V–vi–IV: la base de cientos de éxitos pop (el famoso "four-chord song").',prog:'I V vi IV',build:()=>[majChord(0),majChord(4),majChord(5),majChord(3)]},
+  {id:'doowop',ti:'🕺 Doo-wop (años 50)',td:'I–vi–IV–V: las baladas clásicas de los 50.',prog:'I vi IV V',build:()=>[majChord(0),majChord(5),majChord(3),majChord(4)]},
+  {id:'luminoso',ti:'☀️ Luminoso (amén)',td:'Reposo y elevación con la cadencia plagal IV→I.',prog:'I IV I V IV I',build:()=>[majChord(0),majChord(3),majChord(0),majChord(4),majChord(3),majChord(0)]},
+  {id:'melancolico',ti:'🌧️ Melancólico',td:'vi–IV–I–V: el aire "triste" del pop.',prog:'vi IV I V',build:()=>[majChord(5),majChord(3),majChord(0),majChord(4)]},
+  {id:'epico',ti:'🚀 Épico',td:'Dominante secundaria V7/vi para el giro épico.',prog:'I V7/vi vi IV V I',build:()=>{const t=state.tonicPc;return [majChord(0),absChord((t+9+7)%12,'7','V7/vi','secondary',{fnLabel:'Dominante secundaria · épico'}),majChord(5),majChord(3),majChord(4),majChord(0)];}},
+  {id:'solemne',ti:'👑 Solemne / himno',td:'V7/IV y V7/V: el aire de himno (citado en el método).',prog:'I V7/IV IV V7/V V I',build:()=>{const t=state.tonicPc;return [majChord(0),absChord((t+5+7)%12,'7','V7/IV','secondary',{}),majChord(3),absChord((t+7+7)%12,'7','V7/V','secondary',{}),majChord(4),majChord(0)];}},
+  {id:'sueno',ti:'🌌 Sueño / fantasía',td:'I–bIII estratosférico: como el tema de La Comunidad de El Señor de los Anillos (citado en el método).',prog:'I bIII bVI bVII I',build:()=>{const t=state.tonicPc;return [majChord(0),absChord((t+3)%12,'maj','bIII','borrowed',{rootName:SPN_FLAT[(t+3)%12]}),absChord((t+8)%12,'maj','bVI','borrowed',{rootName:SPN_FLAT[(t+8)%12]}),absChord((t+10)%12,'maj','bVII','borrowed',{rootName:SPN_FLAT[(t+10)%12]}),majChord(0)];}},
+  {id:'viaje',ti:'🚗 Viaje / carretera',td:'bVII prestado: empuje rockero hacia el I.',prog:'I bVII IV I',build:()=>{const t=state.tonicPc;return [majChord(0),absChord((t+10)%12,'maj','bVII','subtonic',{rootName:SPN_FLAT[(t+10)%12]}),majChord(3),majChord(0)];}},
+  {id:'nostalgico',ti:'🍂 Nostálgico',td:'IV–iv–I: el giro melancólico del IV menor prestado.',prog:'I IV iv I',build:()=>{const t=state.tonicPc;return [majChord(0),majChord(3),absChord((t+5)%12,'min','iv','borrowed',{}),majChord(0)];}},
+  {id:'andaluza',ti:'💃 Cadencia andaluza',td:'i–bVII–bVI–V: el sonido flamenco/español.',prog:'i bVII bVI V',build:()=>{const t=state.tonicPc;return [absChord(t,'min','i','tonicMinor',{}),absChord((t+10)%12,'maj','bVII','subtonic',{rootName:SPN_FLAT[(t+10)%12]}),absChord((t+8)%12,'maj','bVI','elevacion',{rootName:SPN_FLAT[(t+8)%12]}),absChord((t+7)%12,'maj','V','dominant',{})];}},
+  {id:'pachelbel',ti:'🎼 Canon de Pachelbel',td:'I–V–vi–iii–IV–I–IV–V (J. Pachelbel, s. XVII).',prog:'I V vi iii IV I IV V',build:()=>[majChord(0),majChord(4),majChord(5),majChord(2),majChord(3),majChord(0),majChord(3),majChord(4)]},
+  {id:'jazz',ti:'🎺 ii–V–I (jazz)',td:'La cadencia más usada del jazz.',prog:'ii V7 I',build:()=>{const t=state.tonicPc;return [majChord(1,'min'),absChord((t+7)%12,'7','V7','dominant',{}),majChord(0)];}},
+  {id:'tension',ti:'⚡ Tensión → reposo',td:'Prepara la dominante: ii–Vsus4–V7–I.',prog:'ii Vsus4 V7 I',build:()=>{const t=state.tonicPc;return [majChord(1),absChord((t+7)%12,'7sus4','Vsus4','sus',{}),absChord((t+7)%12,'7','V7','dominant',{}),majChord(0)];}}
+];
+
+/* ===== 2b) MAESTROS (base de datos de progresiones) ===== */
+function specChord(t){const root=(state.tonicPc+t[0])%12;const q=t[1]||'maj';const rom=t[2]||'';const an=analyzeChord(root,q);
+  const flat=/^b/.test(rom);const rootName=flat?SPN_FLAT[root]:bestRootName(root);
+  return {rom:rom||an.rom,func:an.func,fc:an.fc,emo:an.emo,fnLabel:an.fnLabel,why:an.why,rootName,rootPc:root,quality:q,pcs:new Set(QUAL_INT[q].map(iv=>(root+iv)%12)),name:chordName(rootName,q,state.lang)};}
+const MAESTROS={
+  altozano:{name:`🎩 Jaime Altozano`,items:[
+    {ti:`🎸 Los 4 acordes del pop`,grados:`I – V – vi – IV`,why:`Funciona por la falta de una resolución fuerte (cadencia auténtica). Al terminar en el IV (Fa) no hay nota sensible (el Si) que obligue a volver al I (Do): es una cadencia plagal "suave" que permite enlazar el final con el principio infinitamente sin saturar al cerebro de tensión armónica.`,songs:`Despacito (Luis Fonsi), Shape of You (Ed Sheeran), Hello (Adele)`,spec:[[0,'maj','I'],[7,'maj','V'],[9,'min','vi'],[5,'maj','IV']]},
+    {ti:`🕺 Progresión de los 50 (Doo-wop)`,grados:`I – vi – IV – V`,why:`Movimiento muy lógico y diatónico (sin notas ajenas a la escala): el bajo hace saltos consonantes de terceras y cuartas. La clave está en el último acorde: el V (G) tiene la sensible (Si) que choca y pide volver a la tónica, cerrando el ciclo perfectamente.`,songs:`Stand by Me (Ben E. King)`,spec:[[0,'maj','I'],[9,'min','vi'],[5,'maj','IV'],[7,'maj','V']]},
+    {ti:`🔥 Bucle urbano / reggaetón`,grados:`vi – IV – I – V`,why:`Los mismos acordes del pop pero desplazando el centro de gravedad. Empezar en vi (menor) establece un tono oscuro, pero el acorde final sigue siendo el V; ese G quiere resolver a C pero te obliga a empezar en Am: una "cadencia rota" constante que mantiene al oyente enganchado.`,songs:`Súbeme la radio (Enrique Iglesias), sesiones de Bizarrap, temas de Bad Bunny`,spec:[[9,'min','vi'],[5,'maj','IV'],[0,'maj','I'],[7,'maj','V']]},
+    {ti:`📈 Ascenso happy (paso a paso)`,grados:`I – ii – iii – IV`,why:`Movimiento por grados conjuntos (notas adyacentes). El bajo sube Do-Re-Mi-Fa: sin saltos, sin sorpresas, pero la subida literal de frecuencias genera una direccionalidad ascendente que el cerebro anticipa como clímax.`,songs:`Pre-estribillo de Wake Me Up Before You Go-Go (Wham!)`,spec:[[0,'maj','I'],[2,'min','ii'],[4,'min','iii'],[5,'maj','IV']]},
+    {ti:`🌀 Serie de quintas`,grados:`vi – ii – V – I`,why:`El salto de cuarta justa ascendente (o quinta descendente) es el movimiento fundamental de la armonía tonal. Cada acorde actúa como dominante del siguiente: Am empuja al Dm, Dm al G, G al C. La fuerza gravitatoria musical más fuerte que existe.`,songs:`I Will Survive (Gloria Gaynor), Fly Me To The Moon (Frank Sinatra)`,spec:[[9,'min','vi'],[2,'min','ii'],[7,'maj','V'],[0,'maj','I']]},
+    {ti:`💧 El cuarto menor`,grados:`I – iv – I`,why:`En Do Mayor pides prestado el grado IV de Do menor. El F normal tiene la nota La; el Fm tiene Lab, a medio tono por encima del Sol (5ª del C). Esa resolución cromática descendente (Lab cayendo hacia Sol) es lo que suena a lágrima o nostalgia (voice leading).`,songs:`Tema de la Princesa Leia, Star Wars (John Williams)`,spec:[[0,'maj','I'],[5,'min','iv'],[0,'maj','I']]},
+    {ti:`⚡ Powerful (dominante secundaria)`,grados:`I – I7 – IV`,why:`Tomas el acorde estable (C) y le metes su 7ª menor (Bb): lo convierte en una dominante secundaria (V7/IV). Ese Bb choca con la nota Mi formando un tritono, y la única forma física de liberar esa tensión es saltando al grado IV (F).`,songs:`Don't Stop Me Now (Queen), en "I'm burning through the sky"`,spec:[[0,'maj','I'],[0,'7','I7'],[5,'maj','IV']]},
+    {ti:`🍄 Cadencia Mario`,grados:`bVI – bVII – I`,why:`Intercambio modal brutal de la escala menor. En lugar de resolver al I con el V (que suena a iglesia o clásico), se usan acordes mayores que suben por tonos enteros (Ab→Bb→C). El cerebro escucha acordes oscuros y de repente aterriza en la pureza de Do Mayor: ese subidón.`,songs:`Fanfarria de victoria de Super Mario Bros, melodía de evolución en Pokémon`,spec:[[8,'maj','bVI'],[10,'maj','bVII'],[0,'maj','I']]},
+    {ti:`🌸 La progresión del anime`,grados:`IV – V – iii – vi`,why:`IV y V construyen una enorme tensión que pide resolver al I, pero en el último segundo te vas al iii (Em). El Em comparte dos notas con el C (Mi y Sol), así que funciona como sustituto de la tónica, pero al ser menor no libera la tensión: te deja atrapado en la emoción.`,songs:`Cruel Angel's Thesis (Evangelion), Gurenge (Demon Slayer)`,spec:[[5,'maj','IV'],[7,'maj','V'],[4,'min','iii'],[9,'min','vi']]},
+    {ti:`💔 Cadencia rota`,grados:`I – IV – V – vi`,why:`Tienes el dominante G con el Si que debe ir a Do. El cerebro ya ha resuelto el acorde antes de que suene; cuando tocas el Am en su lugar, rompes la expectativa matemática del cerebro humano.`,songs:`Muy común en bandas sonoras de Disney cuando el villano contraataca`,spec:[[0,'maj','I'],[5,'maj','IV'],[7,'maj','V'],[9,'min','vi']]},
+    {ti:`🏔️ Intercambio modal épico (Zimmer)`,grados:`i – bVI – bIII – bVII`,why:`Rompes el esquema moviéndote por terceras en lugar de cuartas/quintas. Al saltar de Am a F cambian muy pocas notas (el La sube a Do y el Mi a Fa), manteniendo notas en común que dan cohesión, pero la armonía cambia drásticamente debajo: sensación de vastedad.`,songs:`Tema del Anillo, El Señor de los Anillos (Howard Shore); Interstellar (Hans Zimmer)`,spec:[[0,'min','i'],[8,'maj','bVI'],[3,'maj','bIII'],[10,'maj','bVII']]},
+    {ti:`🛰️ Creep / Space Oddity`,grados:`I – III – IV – iv`,why:`El salto clave es del C al E mayor (debería ser Em). El E introduce un Sol# que tira magnéticamente hacia el La (base del F). Una vez en F, se aplica la regla del cuarto menor (Fm) haciendo caer el La a Lab, para finalmente resolver al Sol. Una clase magistral de conducción de voces cromáticas.`,songs:`Creep (Radiohead), Space Oddity (David Bowie)`,spec:[[0,'maj','I'],[4,'maj','III'],[5,'maj','IV'],[5,'min','iv']]},
+    {ti:`🕵️ Cliché de James Bond`,grados:`i – i(maj7) – i7 – i6`,why:`El acorde es un bloque estático (La-Do-Mi) pero hay una sola nota extra que baja medio tono por compás: La→Sol#→Sol→Fa#. Esa fricción interna cromática sobre una base estática genera el sonido de intriga.`,songs:`Tema principal de James Bond, My Funny Valentine`,spec:[[0,'min','i'],[0,'mmaj7','i(maj7)'],[0,'m7','i7'],[0,'m6','i6']]},
+    {ti:`🎹 Cliché de Piano Man`,grados:`I – Imaj7 – I7`,why:`Misma teoría que James Bond pero en mayor. La tónica Do desciende a Si y luego a Sib. Al llegar a C7 el acorde estable se ha convertido en un dominante inestable que pide resolver al IV: la canción "pesa" y cae por su propio peso.`,songs:`Estribillo de Piano Man (Billy Joel)`,spec:[[0,'maj','I'],[0,'maj7','Imaj7'],[0,'7','I7']]},
+    {ti:`🌬️ El acorde suspendido (sus2/sus4)`,grados:`I – V – Isus4 – I`,why:`La tercera (el Mi en Do) es la que define el modo (alegre/mayor o triste/menor). Si la omites y pones una 2ª o una 4ª en su lugar, el acorde pierde su identidad modal: queda abierto, inespecífico, incapaz de decirte si debes estar triste o feliz.`,songs:`Texturas ambientales, música electrónica, Coldplay`,spec:[[0,'maj','I'],[7,'maj','V'],[0,'sus4','Isus4'],[0,'maj','I']]},
+    {ti:`✨ Tercera de Picardía`,grados:`i – iv – V – I(M)`,why:`Durante toda la progresión el oyente escucha la nota Do natural (la 3ª menor de La). El cerebro se acostumbra a ese mapa interválico. Cuando en el último compás fuerzas un Do# (en el acorde de La mayor), alteras la escala fundamental bruscamente: el famoso "rayo de luz" clásico.`,songs:`Obras corales épicas y composiciones de J. S. Bach`,spec:[[0,'min','i'],[5,'min','iv'],[7,'maj','V'],[0,'maj','I']]},
+    {ti:`🌗 El modo Dórico`,grados:`i – IV – bIII – bVII – i`,mode:'dorico',why:`Es la escala menor natural pero subiendo el 6º grado medio tono (Fa# en La menor). El Fa natural creaba un semitono sombrío con la 5ª (Mi); al subirlo a Fa# separas esas notas a un tono entero. Le quitas el dramatismo a la escala menor, dejándola oscura pero "abierta": melancolía esperanzadora.`,songs:`Wonderwall (Oasis), Mad World (Tears for Fears), Get Lucky (Daft Punk)`,spec:[[0,'min','i'],[5,'maj','IV'],[3,'maj','bIII'],[10,'maj','bVII'],[0,'min','i']]},
+    {ti:`💃 El modo Frigio (cadencia andaluza)`,grados:`i – bVII – bVI – V`,mode:'frigio',why:`El Frigio es la escala menor con el 2º grado bajado (Sib en La menor): un semitono directamente entre la 1ª y la 2ª nota. En la armonía resulta en un V mayor (Mi mayor) dentro de La menor; ese Mi mayor tiene un Sol# que choca durísimo y empuja de vuelta al La, creando el sonido tenso y cerrado del flamenco.`,songs:`El Mal Querer (Rosalía), bulerías y folclore flamenco`,spec:[[0,'min','i'],[10,'maj','bVII'],[8,'maj','bVI'],[7,'maj','V']]},
+    {ti:`🛫 El modo Lidio`,grados:`I – II – I – II – vi – V`,mode:'lidio',why:`Es la escala mayor pero subiendo el 4º grado medio tono (Fa→Fa# en Do). El 4º grado normal genera tensión hacia abajo (el Fa quiere bajar al Mi); al hacerlo sostenido inviertes la fuerza gravitacional: la nota ya no quiere bajar, ahora tira hacia arriba, hacia el Sol. Sensación acústica de volar.`,songs:`Intro de Los Simpson, vuelo de las bicicletas en E.T., nana de Zelda`,spec:[[0,'maj','I'],[2,'maj','II'],[0,'maj','I'],[2,'maj','II'],[9,'min','vi'],[7,'maj','V']]},
+    {ti:`🤠 El modo Mixolidio`,grados:`I – bVII – IV`,mode:'mixolidio',why:`Escala mayor con el 7º grado rebajado (Si→Sib en Do): destruyes la nota sensible. El acorde dominante (V, que debería ser Sol mayor) se convierte en menor (Gm). Sin dominante puro, la música puede quedarse en un entorno brillante (Mayor) pero sin sonar a clásico o cursi, porque pierde la obligación de resolver.`,songs:`Sweet Child O' Mine (Guns N' Roses), Back in Black (AC/DC)`,spec:[[0,'maj','I'],[10,'maj','bVII'],[5,'maj','IV']]},
+    {ti:`⛪ Cadencia plagal ("amén")`,grados:`I – V – IV – I`,why:`Resolución carente del tritono de tensión del V. El F (Fa-La-Do) comparte la nota Do con el C (Do-Mi-Sol): se mantiene el Do estático y caen suavemente el Fa al Mi y el La al Sol. Es un aterrizaje acústico sin fricciones cromáticas.`,songs:`Let It Be (The Beatles)`,spec:[[0,'maj','I'],[7,'maj','V'],[5,'maj','IV'],[0,'maj','I']]},
+    {ti:`😢 Cliché de lamento (Lamento Bass)`,grados:`Bajo descendente i → V`,why:`Movimiento del bajo descendente (diatónico y cromático) desde la tónica hasta la dominante (La-Sol-Fa#-Fa-Mi). Al obligar al bajo a descender sin frenos, rompes la estabilidad armónica compás a compás: cada acorde se desestabiliza por su nota más grave, arrastrando la tonalidad hacia el dominante de forma lenta y pesada.`,songs:`Lamento de Dido (Henry Purcell), Hit the Road Jack (Ray Charles)`,spec:[[0,'min','i'],[10,'maj','bVII'],[8,'maj','bVI'],[7,'maj','V']]},
+    {ti:`🗡️ El acorde Tristán`,grados:`i – Fø7 – V7 (sin resolver)`,why:`Vienes de un reposo (Am), metes un acorde llenísimo de tensión y asfixia (Fa semidisminuido, el famoso "acorde Tristán") y, cuando esperas que se libere, caes en la dominante (E7)… que también es tensión. Wagner alarga esta agonía armónica sin dejarte descansar jamás en la tónica: amor imposible, enfermizo y cósmico.`,songs:`Ópera Tristán e Isolda (Richard Wagner)`,spec:[[0,'min','i'],[8,'m7b5','Fø7'],[7,'7','V7']]},
+    {ti:`🌫️ El acorde aumentado (sueño mágico)`,grados:`I – I+ – IV – iv`,why:`Estás en la seguridad del Do Mayor; al subir la 5ª un semitono (Sol→Sol#) el acorde se vuelve simétrico y pierdes el sentido de la gravedad. Ese Sol# tira mágicamente hacia el La del IV: literalmente el sonido de los polvos mágicos, de entrar en un sueño y empezar a flotar.`,songs:`Pure Imagination (Willy Wonka y la Fábrica de Chocolate)`,spec:[[0,'maj','I'],[0,'aug','I+'],[5,'maj','IV'],[5,'min','iv']]},
+    {ti:`💀 El acorde disminuido (el tren del peligro)`,grados:`i – viiº7/V – V7 – i`,why:`Clavar un acorde disminuido (con dos tritonos simultáneos) antes del dominante actúa como una alarma antiaérea: inestabilidad absoluta que pide a gritos resolver. Evoca el pánico del cine mudo o un villano acercándose.`,songs:`Villanos clásicos de Disney, cine de terror de los años 20`,spec:[[0,'min','i'],[6,'dim7','viiº7/V'],[7,'7','V7'],[0,'min','i']]},
+    {ti:`🎄 Llorera navideña (semidisminuido)`,grados:`I – I7 – IV – iiø7 – I – V7 – I`,why:`Mariah Carey coge la progresión feliz del pop y, justo antes del clímax, mete un acorde semidisminuido prestado del menor (Re-Fa-Lab-Do). El "Lab" te aprieta el corazón con nostalgia, pero al resolver tan denso y suave hacia el Do no transmite pánico, sino una lágrima cálida y abrumadora de felicidad navideña.`,songs:`All I Want for Christmas Is You (Mariah Carey)`,spec:[[0,'maj','I'],[0,'7','I7'],[5,'maj','IV'],[2,'m7b5','iiø7'],[0,'maj','I'],[7,'7','V7'],[0,'maj','I']]}
+  ]},
+  bennett:{name:`🎼 David Bennett`,items:[
+    {ti:`💧 El acorde menor IV`,grados:`I – IV – iv – I`,why:`Al pasar de F a Fm, la nota La baja a Lab; ese Lab está a un semitono del Sol (5ª del C). Esa caída cromática del 6º grado (La) al b6 (Lab) y al 5º (Sol) genera la nostalgia agridulce tan clásica de The Beatles.`,songs:`In My Life / Blackbird (The Beatles), Wake Me Up When September Ends (Green Day)`,spec:[[0,'maj','I'],[5,'maj','IV'],[5,'min','iv'],[0,'maj','I']]},
+    {ti:`🍄 Cadencia Mario`,grados:`bVI – bVII – I`,why:`En lugar de la resolución V–I, tomas acordes de la escala de Do menor natural en movimiento paralelo ascendente (Ab→Bb→C). Como el último paso aterriza bruscamente en la tónica mayor, se percibe como una victoria.`,songs:`Lady Stardust (Bowie), More Than a Feeling (Boston), Super Mario Bros`,spec:[[8,'maj','bVI'],[10,'maj','bVII'],[0,'maj','I']]},
+    {ti:`🚪 Backdoor cadence`,grados:`IV – iv – bVII7 – I`,why:`El bVII7 (dominante del IV prestado) actúa como una "puerta trasera" para volver al I. Comparte notas con el Fm6; su 7ª menor empuja a resolver, pero como no usa la sensible clásica suena más jazzero y relajado que un G7.`,songs:`My Sweet Lord (George Harrison), Don't Look Back In Anger (Oasis)`,spec:[[5,'maj','IV'],[5,'min','iv'],[10,'7','bVII7'],[0,'maj','I']]},
+    {ti:`🎸 El grado bIII (himno de rock)`,grados:`I – bIII – IV – I`,why:`Otro préstamo del modo menor. Intercalar el Eb introduce las notas Sib y Mib, que chocan con la escala. Al encadenar C-Eb-F mueves el mismo molde de acorde mayor por el mástil. Transmite la rebeldía del rock por ignorar los acordes diatónicos.`,songs:`Sgt. Pepper's (The Beatles), Proud Mary (CCR)`,spec:[[0,'maj','I'],[3,'maj','bIII'],[5,'maj','IV'],[0,'maj','I']]},
+    {ti:`🌗 Mediante cromática mayor (III)`,grados:`I – III – IV`,why:`En Do, el iii debería ser Em; al hacerlo E mayor introduces un Sol#. C y E comparten el Mi (cambio suave), pero la introducción repentina del Sol# tira fuertemente hacia el La del F: una tensión ascendente antinatural pero muy satisfactoria.`,songs:`Creep (Radiohead), Space Oddity (Bowie)`,spec:[[0,'maj','I'],[4,'maj','III'],[5,'maj','IV']]},
+    {ti:`🌗 Mediante cromática mayor (VI)`,grados:`I – VI – ii`,why:`El vi (Am) hecho A mayor introduce un Do#. Comparte el Mi con el C anterior, pero el Do# actúa como dominante secundaria, empujando implacablemente hacia el Dm.`,songs:`Nobody Does It Better (Carly Simon), Yesterday (The Beatles)`,spec:[[0,'maj','I'],[9,'maj','VI'],[2,'min','ii']]},
+    {ti:`🎬 Mediante cromática bemol (bVI)`,grados:`I – IV – I – bVI – IV – I`,why:`Comparten la nota Do, pero el resto salta dramáticamente (Mi baja a Mib, Sol sube a Lab). Genera un cambio de color cinematográfico: destroza el centro tonal por un momento, dando sensación de flotar o de teletransporte.`,songs:`Puente de I Saw Her Standing There (The Beatles)`,spec:[[0,'maj','I'],[5,'maj','IV'],[0,'maj','I'],[8,'maj','bVI'],[5,'maj','IV'],[0,'maj','I']]},
+    {ti:`🌆 City pop / Royal Road`,grados:`IVmaj7 – V – iii – vi`,why:`Arranca con el lujo nostálgico del maj7; el giro al iii sobre el V suena sofisticado y dramático a la vez. Sofisticación urbana combinada con un drama repentino.`,songs:`Plastic Love (Mariya Takeuchi), Just The Two Of Us`,spec:[[5,'maj7','IVmaj7'],[7,'maj','V'],[4,'min','iii'],[9,'min','vi']]},
+    {ti:`🤠 Mixolidio rock`,grados:`I – bVII – IV – I`,why:`Usa la escala mayor pero con el Do natural (bVII) en vez del Do sostenido. Esto evita la tensión del acorde dominante. Al quitar la sensible, la música se mueve en un bucle eternamente feliz de guitarra rockera, sin tener que hacer la cadencia V-I.`,songs:`Sweet Home Alabama (Lynyrd Skynyrd), Sympathy for the Devil (Rolling Stones)`,spec:[[0,'maj','I'],[10,'maj','bVII'],[5,'maj','IV'],[0,'maj','I']]},
+    {ti:`🕺 Dórico (funk groove)`,grados:`i7 – IV7 – i7 – IV7`,why:`La escala Dórica tiene el 6º grado ascendido (Si natural en Re menor), que es la 3ª mayor del G. Alternar entre el oscuro Dm y el luminoso G genera una dualidad: es triste por la tónica menor, pero el 6º grado le da un empuje hacia adelante.`,songs:`Oye Como Va / Evil Ways (Santana), Uptown Funk (Bruno Mars)`,spec:[[0,'m7','i7'],[5,'7','IV7'],[0,'m7','i7'],[5,'7','IV7']]},
+    {ti:`🌑 Frigio (tensión sin escape)`,grados:`i – bII – i – bII – bIII – iv`,mode:'frigio',why:`El intervalo de medio tono entre el 1º y el 2º grado (Mi-Fa) es el más disonante y opresivo. Al alternar acordes separados por un semitono, la armonía siente claustrofobia: no hay espacio para respirar.`,songs:`White Rabbit (Jefferson Airplane), London Calling (The Clash)`,spec:[[0,'min','i'],[1,'maj','bII'],[0,'min','i'],[1,'maj','bII'],[3,'maj','bIII'],[5,'min','iv']]},
+    {ti:`🏜️ Escala española (frigia dominante)`,grados:`I – bII – I`,why:`Como el Frigio pero elevando la 3ª del primer acorde para hacerlo mayor (Sol#). Esto crea una "segunda aumentada" entre el Fa y el Sol#: el intervalo que asociamos a Oriente Medio o al Flamenco.`,songs:`Misirlou (Dick Dale / Pulp Fiction)`,spec:[[0,'maj','I'],[1,'maj','bII'],[0,'maj','I']]},
+    {ti:`🎷 Rhythm changes`,grados:`I – vi – ii – V`,why:`La evolución jazzera de la progresión de los 50. Al sustituir el IV por el ii se establece un bucle perfecto de movimientos por cuartas (La→Re→Sol→Do): cada acorde es un embudo hacia el siguiente. Fluidez pura, una rueda que gira sola.`,songs:`I Got Rhythm (Gershwin), base del Bebop`,spec:[[0,'maj','I'],[9,'min','vi'],[2,'min','ii'],[7,'maj','V']]},
+    {ti:`⛪ Doble plagal (efecto Stones)`,grados:`bVII – IV – I`,why:`Aplicar el "amén" relajado dos veces seguidas, como un dominó: el Bb es el IV de Fa y el F es el IV de Do. El cerebro escucha una caída gravitacional doble en la que cada acorde pierde tensión respecto al anterior. Rock de estadio.`,songs:`Sympathy for the Devil (Rolling Stones), coda de Hey Jude`,spec:[[10,'maj','bVII'],[5,'maj','IV'],[0,'maj','I']]},
+    {ti:`🎩 Sustitución de tritono`,grados:`ii7 – bII7 – Imaj7 – VI7`,why:`El G7 genera tensión por su tritono (Si y Fa). El Db7 contiene exactamente el mismo tritono (Fa y Do bemol/Si), así que mantienes la misma tensión, pero el bajo hace un descenso cromático súper resbaladizo (Reb→Do) en lugar de un salto de quinta. Suena sofisticado y jazzero.`,songs:`The Girl from Ipanema, puente de Santeria (Sublime)`,spec:[[2,'m7','ii7'],[1,'7','bII7'],[0,'maj7','Imaj7'],[9,'7','VI7']]},
+    {ti:`🏀 Dominante del dominante (V/V)`,grados:`II7 – V – I`,why:`En Do el ii debería ser menor; al hacerlo D7 introduces un Fa#, que actúa como una flecha magnética hacia el Sol. Es como poner un trampolín antes de otro trampolín: multiplicas la inercia armónica y creas urgencia por llegar al clímax.`,songs:`Hey Jude (The Beatles), Don't Stop Me Now (Queen)`,spec:[[2,'7','II7'],[7,'maj','V'],[0,'maj','I']]},
+    {ti:`🌗 Mayor/menor paralelo`,grados:`I – vi – IV – V → i – bVI – bVII – i`,why:`Cambias de Do Mayor a Do menor manteniendo la misma tónica. El oído no se siente perdido (misma fundamental), pero al aplanar la 3ª, 6ª y 7ª las "paredes" de la habitación armónica se encogen: un cambio de humor repentino, de la euforia a la depresión en un microsegundo.`,songs:`Happy Together (The Turtles), While My Guitar Gently Weeps (The Beatles)`,spec:[[0,'maj','I'],[9,'min','vi'],[5,'maj','IV'],[7,'maj','V'],[0,'min','i'],[8,'maj','bVI'],[10,'maj','bVII'],[0,'min','i']]},
+    {ti:`🎈 Aumentado de paso (V+)`,grados:`I – V+ – I`,why:`El Gaug contiene Sol-Si-Re#. Ese Re# es la quinta aumentada y genera una enorme tensión cromática que tira magnéticamente de vuelta hacia la nota Mi del acorde de Do. Aporta una breve tensión exótica y flotante antes de resolver.`,songs:`Oh! Darling (The Beatles), Life on Mars (Bowie)`,spec:[[0,'maj','I'],[7,'aug','V+'],[0,'maj','I']]},
+    {ti:`🍬 Disminuido de paso (#iº7)`,grados:`I – #iº7 – ii`,why:`El C#dim7 actúa como sustituto del dominante (A7). Como está hecho de terceras menores, todas sus voces se mueven por semitono suavemente hacia las notas del Dm (el Do# sube al Re, el Sol sube al La): el pegamento cromático perfecto del ragtime y el jazz.`,songs:`Don't Stop Me Now (Queen), tema de Friends`,spec:[[0,'maj','I'],[1,'dim7','#iº7'],[2,'min','ii']]},
+    {ti:`🌧️ Semidisminuido (iiø)`,grados:`iiø7 – V7 – I`,why:`A diferencia del disminuido completo (pánico puro por sus dos tritonos), el semidisminuido tiene un tritono en la base pero una 7ª menor arriba: inestable pero más melancólico y jazzero que aterrador. En el pop se usa como acorde de paso para conducir suavemente a un dominante.`,songs:`I Will Survive (Gloria Gaynor), Smooth Operator (Sade)`,spec:[[2,'m7b5','iiø7'],[7,'7','V7'],[0,'maj','I']]},
+    {ti:`😢 Line cliché (cromático descendente)`,grados:`i – i(maj7) – i7 – i6`,why:`El acorde se mantiene estático mientras una voz baja cromáticamente, semitono a semitono. Esto genera una tensión disonante interna que transmite la sensación de una cuerda que se va desenredando poco a poco hacia la perdición.`,songs:`Stairway to Heaven (Led Zeppelin), Hotel California (Eagles)`,spec:[[0,'min','i'],[0,'mmaj7','i(maj7)'],[0,'m7','i7'],[0,'m6','i6']]},
+    {ti:`🚀 Epic rock ascension`,grados:`i – bIII – bVI – bVII`,why:`Estableces la tragedia (i) y a partir de ahí todos los acordes son los relativos mayores. El movimiento de bVI a bVII genera una subida de energía gigantesca que choca contra el techo de la tonalidad y se ve forzada a colapsar de vuelta a la oscuridad del i.`,songs:`Stairway to Heaven (sección final), All Along the Watchtower`,spec:[[0,'min','i'],[3,'maj','bIII'],[8,'maj','bVI'],[10,'maj','bVII']]},
+    {ti:`✨ Tercera de Picardía`,grados:`i – iv – V – I(M)`,why:`Durante toda la canción el cerebro asimila la 3ª menor (Do natural) como centro tonal; al alterar esa nota a Do# en el acorde final se genera una resolución engañosa y sorpresiva hacia la luminosidad. La canción está en menor pero el último acorde es extrañamente mayor.`,songs:`And I Love Her (The Beatles)`,spec:[[0,'min','i'],[5,'min','iv'],[7,'maj','V'],[0,'maj','I']]},
+    {ti:`🛫 Lidio (vuelo cómplice)`,grados:`I – II – I – II – IV – I`,mode:'lidio',why:`El #4 genera un II mayor que debería ser dominante secundario hacia el V, pero en el Lidio vuelve al I. Esa cuarta aumentada no resuelve bajando, sino que te deja flotando.`,songs:`Dreams (Fleetwood Mac), Here Comes My Girl (Tom Petty)`,spec:[[0,'maj','I'],[2,'maj','II'],[0,'maj','I'],[2,'maj','II'],[5,'maj','IV'],[0,'maj','I']]},
+    {ti:`🌬️ Acordes suspendidos (sus)`,grados:`Isus4 – I`,why:`Se omite la 3ª (la nota que define mayor/menor). En la armonía clásica el sus4 exige resolver (el Fa baja al Mi), pero en el pop a menudo no resuelve: textura ambigua, aireada, que no se compromete con ninguna emoción.`,songs:`Free Fallin' (Tom Petty), Pinball Wizard (The Who)`,spec:[[0,'sus4','Isus4'],[0,'maj','I']]},
+    {ti:`🎛️ Dominante pop (V7sus4 / F-sobre-G)`,grados:`ii7 – V11 – Imaj7 – vi7`,why:`En el pop de los 80 el G7 sonaba recargado; al superponer la tríada del IV (F) sobre el bajo del V (G) obtienes la tensión de un dominante pero suavizada, sin la agresividad del tritono clásico. Empuja al I con elegancia.`,songs:`Just the Two of Us, pop de los 80 (Earth, Wind & Fire)`,spec:[[2,'m7','ii7'],[7,'7sus4','V11'],[0,'maj7','Imaj7'],[9,'m7','vi7']]},
+    {ti:`👑 Acorde napolitano (N6)`,grados:`i – iv – bII – V7 – i`,why:`Recurso clásico que llega al rock neoclásico. En La menor metes un Bb mayor (b2 y b6): un choque oscuro y majestuoso. El Sib cae fuertemente hacia el La del dominante, conduciendo las voces a la cadencia final con dramatismo renacentista.`,songs:`Obras de Beethoven, metal neoclásico`,spec:[[0,'min','i'],[5,'min','iv'],[1,'maj','bII'],[7,'7','V7'],[0,'min','i']]},
+    {ti:`🪤 Cadencia engañosa al IV`,grados:`I – IV – I – V – IV – I`,why:`El dominante (G) tiene la sensible (Si) rogando resolver al C, pero vas al F; el F contiene el Do (alivio a medias), pero el bajo va en dirección contraria. Alarga artificialmente la sección, como si la canción retrocediera para coger impulso.`,songs:`Coros del rock clásico y el blues`,spec:[[0,'maj','I'],[5,'maj','IV'],[0,'maj','I'],[7,'maj','V'],[5,'maj','IV'],[0,'maj','I']]},
+    {ti:`🌀 City pop (mediante III7)`,grados:`IVmaj7 – III7 – vi`,why:`Arranca con el lujo del Fmaj7 y choca contra un dominante secundario (E7) que introduce un Sol# externo a la escala, gancho directo que te arrastra al Am. Sofisticación urbana con drama repentino.`,songs:`Plastic Love (Mariya Takeuchi), Just The Two Of Us`,spec:[[5,'maj7','IVmaj7'],[4,'7','III7'],[9,'min','vi']]},
+    {ti:`🏰 Cadencia Disney`,grados:`I – I+ – IV – iv`,why:`La tónica y la 3ª se mantienen, pero la 5ª muta cromáticamente: sube al Sol# (Caug), luego al La (F) y cae al Lab (Fm) para resolver al Sol. Como inflar un globo de fantasía hasta el máximo y desinflarlo melancólicamente.`,songs:`When You Wish Upon a Star`,spec:[[0,'maj','I'],[0,'aug','I+'],[5,'maj','IV'],[5,'min','iv']]},
+  ]}
+,
+  eightbit:{name:`🕹️ 8-bit Music Theory`,items:[
+    {ti:`⚔️ Cliché cromático de combate`,grados:`i – i(maj7) – i7 – i6`,why:`El bajo desciende cromáticamente semitono a semitono mientras la tríada superior se mantiene, generando una fricción interna constante. Transmite urgencia y cuenta atrás: el estrés del combate por turnos incluso cuando tu personaje está quieto esperando en el menú.`,songs:`Combates de entrenador y gimnasio en Pokémon`,spec:[[0,'min','i'],[0,'mmaj7','i(maj7)'],[0,'m7','i7'],[0,'m6','i6']]},
+    {ti:`🍄 "Rhythm changes" de plataformas`,grados:`I – vi7 – ii7 – V7`,why:`En vez de tríadas pop, acordes con séptimas/novenas del jazz Bebop. La resolución constante por cuartas (La→Re→Sol→Do) crea una rueda infinita de movimiento que le quita el "peligro" al nivel: flow desenfadado y alegre.`,songs:`Niveles de Super Mario World y Super Mario 3D World`,spec:[[0,'maj','I'],[9,'m7','vi7'],[2,'m7','ii7'],[7,'7','V7']]},
+    {ti:`🛫 El Lidio de exploración`,grados:`I – II/I – vii – iii`,mode:'lidio',why:`La cuarta aumentada constante (Fa# en Do) evita que suene a pop genérico: la tensión tira hacia arriba, hacia el infinito, en lugar de caer a la tónica. Transmite perderte en un bosque mágico, maravilla infantil y aventura sin límites.`,songs:`Mapas (Overworld) de Zelda y Dragon Quest`,spec:[[0,'maj','I'],[2,'maj','II/I'],[11,'min','vii'],[4,'min','iii']]},
+    {ti:`🏰 Modulación por terceras menores (Bowser)`,grados:`Cm → Ebm → Gbm → Am`,why:`Modular subiendo terceras menores divide la octava en cuatro partes iguales (un acorde disminuido gigante). La música se vuelve más aguda y estresante pero nunca "llega" a ningún sitio definitivo: la sensación de un laberinto infernal sin salida.`,songs:`Castillos de Bowser en Super Mario World`,spec:[[0,'min','i'],[3,'min','biii'],[6,'min','bv'],[9,'min','vi']]},
+    {ti:`🏡 Tema de pueblo JRPG`,grados:`I – IVmaj7 – iii7 – IVmaj7`,why:`Oscilar entre la tónica y un IV con séptima mayor: el oído descansa constantemente, pero el IVmaj7 aporta una textura esponjosa y nostálgica. Transmite paz absoluta y seguridad (el lugar donde compras pociones y duermes).`,songs:`Aldea Kakariko (Zelda), Pallet Town (Pokémon)`,spec:[[0,'maj','I'],[5,'maj7','IVmaj7'],[4,'m7','iii7'],[5,'maj7','IVmaj7']]},
+    {ti:`👑 Napolitano de jefe final`,grados:`i – bVI – bII – V7`,why:`El salto al acorde mayor de bII aplasta la tonalidad menor con una oscuridad majestuosa y operística. Transmite que no te enfrentas a un monstruo cualquiera, sino a la realeza del mal: un vampiro antiguo o un emperador con un castillo gigantesco.`,songs:`Castillos de Drácula (Castlevania), jefes de Fire Emblem`,spec:[[0,'min','i'],[8,'maj','bVI'],[1,'maj','bII'],[7,'7','V7']]},
+    {ti:`🎩 Ragtime de 8-bits (disminuido de paso)`,grados:`I – #iº7 – ii`,why:`Bajo stride saltarín con acordes disminuidos de paso que se deslizan cromáticamente al siguiente grado. Inyecta un swing trepidante y cómico: ambiente de casino, prisa festiva y niveles de bonificación a contrarreloj.`,songs:`Overworld de Super Mario Bros 2, bonus de Super Mario World`,spec:[[0,'maj','I'],[1,'dim7','#iº7'],[2,'min','ii']]},
+    {ti:`🌅 Cadencia rota épica (al bVI)`,grados:`iv – V7 – bVI – bVII – i`,why:`El V7 pide a gritos resolver al i, pero saltas al bVI Mayor: el cerebro recibe la sorpresa de la cadencia rota bañada en la luminosidad y el poder inmenso de un acorde mayor orquestal. Transmite una revelación heroica, como si el cielo se abriera en mitad de la pelea.`,songs:`Secciones B de The Legend of Zelda y Final Fantasy`,spec:[[5,'min','iv'],[7,'7','V7'],[8,'maj','bVI'],[10,'maj','bVII'],[0,'min','i']]},
+    {ti:`💾 V11 de Nintendo (guardado)`,grados:`ii7 – V11 – Imaj7`,why:`Un acorde de dominante (F/G) que evita la nota sensible y pone una tríada de subdominante encima: se elimina toda la fricción agresiva. Se siente como estar suspendido en el aire, a salvo, flotando en una burbuja: el sonido universal de "estás en un lugar seguro".`,songs:`Pantallas de guardado en Zelda y Super Mario 64`,spec:[[2,'m7','ii7'],[7,'7sus4','V11'],[0,'maj7','Imaj7']]}
+  ]},
+  moukala:{name:`🎚️ Alex Moukala`,items:[
+    {ti:`⬆️ Modulación de tensión por semitono`,grados:`i – bVI – V – i → bii`,why:`Subir todo el bloque un semitono sin acorde de preparación fuerza al oyente a salir de su zona de confort acústica. Transmite un aumento de peligro inmediato, como si el enemigo acabara de transformarse o mostrar su verdadera forma.`,songs:`Jefes de NieR, combates de Kingdom Hearts`,spec:[[0,'min','i'],[8,'maj','bVI'],[7,'maj','V'],[0,'min','i'],[1,'min','bii']]},
+    {ti:`🏜️ Frigia dominante (combate en el desierto)`,grados:`I – bII – bIII – bII – I`,why:`El choque entre el Sol# (del acorde mayor I) y el Fa natural genera una segunda aumentada, un intervalo oriental. Con percusión pesada y un bajo que machaca la tónica a contratiempo, esta escala clásica se vuelve un tema de combate exótico, árido y letal.`,songs:`Gerudo Town (Zelda), desiertos de NieR: Automata`,spec:[[0,'maj','I'],[1,'maj','bII'],[3,'maj','bIII'],[1,'maj','bII'],[0,'maj','I']]},
+    {ti:`🤖 Cadencia plagal en menor`,grados:`i – bVI – iv – i`,why:`La resolución de cuarto menor a primero menor elimina la heroicidad: es un aterrizaje triste, mecánico y resignado. Transmite la tragedia de una IA ganando conciencia o un mundo post-apocalíptico desolado pero hermoso.`,songs:`NieR: Automata (Keiichi Okabe)`,spec:[[0,'min','i'],[8,'maj','bVI'],[5,'min','iv'],[0,'min','i']]}
+  ]},
+  cornell:{name:`🎹 Charles Cornell`,items:[
+    {ti:`🟡 El 2-5-1 (gravedad del jazz)`,grados:`ii7 – V7 – Imaj7`,why:`El pilar del jazz por conducción de voces perfecta: el Do del Dm7 se queda quieto, el Fa baja medio tono al Mi del Cmaj7. Es un camino de baldosas amarillas armónico: una resolución aterciopelada, cálida y redonda, como si todo encajara en su sitio.`,songs:`Desde SpongeBob hasta Dua Lipa y Autumn Leaves`,spec:[[2,'m7','ii7'],[7,'7','V7'],[0,'maj7','Imaj7']]},
+    {ti:`⛪ Disminuido de paso (color del soul)`,grados:`I – #iº7 – ii7`,why:`Entre Do y Re menor metes un acorde de terceras menores cuyas notas están a un semitono del Dm7, deslizándose hacia él como enjabonadas. Transmite ese sabor inconfundible a iglesia, R&B, góspel y elegancia pura.`,songs:`Stevie Wonder, Ray Charles, rearmonizaciones de TikTok`,spec:[[0,'maj','I'],[1,'dim7','#iº7'],[2,'m7','ii7']]},
+    {ti:`🎩 Sustitución de tritono en el pop`,grados:`ii7 – bII7 – Imaj7`,why:`Sustituyes el V (G7) por el acorde a un tritono (Db7), que comparte el mismo tritono interno. El bajo cae cromáticamente (Re→Reb→Do): una caída lánguida, sarcasmo jazzero y sofisticación urbana que rompe la cuadratura del pop.`,songs:`Sus improvisaciones sobre vídeos virales`,spec:[[2,'m7','ii7'],[1,'7','bII7'],[0,'maj7','Imaj7']]},
+    {ti:`🌶️ El dominante alterado (V7alt)`,grados:`iv – V7alt – i`,why:`Un dominante con todas las notas alteradas para máxima fricción: suena feo por un segundo. Esa tensión casi dolorosa hace que, al caer en la resolución menor, el alivio psicológico sea multiplicador y suene increíblemente oscuro y rico.`,songs:`Neo-soul de Erykah Badu y D'Angelo`,spec:[[5,'m7','iv'],[7,'7#9','V7alt'],[0,'min','i']]},
+    {ti:`🎭 Turnaround de jazz oculto`,grados:`Imaj7 – VI7 – ii7 – V7`,why:`La progresión que da la vuelta para empezar el siguiente ciclo en el cabaret y el jazz antiguo. El VI7 (dominante secundario) empuja al ii7, que cae por cuartas de vuelta a casa: un aire retro infalible y un swing que te obliga a chasquear los dedos.`,songs:`SpongeBob SquarePants y música de Disney`,spec:[[0,'maj7','Imaj7'],[9,'7','VI7'],[2,'m7','ii7'],[7,'7','V7']]},
+    {ti:`🌑 El 2-5-1 menor (jazz oscuro)`,grados:`iiø7 – V7alt – i`,why:`La versión menor del 2-5-1 es un pozo de tensión agónica: semidisminuido melancólico, dominante alterado disonante, y por fin el reposo menor. Transmite el cine negro, un detective bajo la lluvia y el jazz más sombrío de medianoche.`,songs:`Billie Holiday, Autumn Leaves`,spec:[[2,'m7b5','iiø7'],[7,'7#9','V7alt'],[0,'min','i']]},
+    {ti:`🪖 El caos controlado (Attack on Titan)`,grados:`vi – IV – I – V`,why:`Bajo gritos de death metal, los acordes hacen una progresión pop heroica y diatónica. El metalcore aporta brutalidad y miedo; la armonía pop japonesa debajo transmite esperanza y heroísmo. Un choque cognitivo perfecto: épica y headbanging a la vez.`,songs:`The Rumbling (opening de Ataque a los Titanes)`,spec:[[9,'min','vi'],[5,'maj','IV'],[0,'maj','I'],[7,'maj','V']]}
+  ]},
+  beatles:{name:`🎸 The Beatles`,items:[
+    {ti:`💧 El cuarto menor`,grados:`I – IV – iv – I`,why:`La firma armónica de Lennon y McCartney: al cambiar el Fa Mayor a Fa menor, el La cae un semitono a Lab generando una gravedad melancólica irresistible hacia el Sol. Transmite nostalgia dulce, un pellizco en el corazón y la aceptación agridulce de un recuerdo.`,songs:`In My Life, Blackbird, Nowhere Man`,spec:[[0,'maj','I'],[5,'maj','IV'],[5,'min','iv'],[0,'maj','I']]},
+    {ti:`🚪 Cadencia de puerta trasera`,grados:`IV – bVII – I`,why:`En vez del V para volver a casa, piden prestado el bVII de la escala Mixolidia. Al carecer de la sensible, la resolución es mucho más suave y menos dogmática que la clásica: un optimismo relajado, desenfado y un final feliz sin esfuerzo.`,songs:`With a Little Help from My Friends, P.S. I Love You`,spec:[[5,'maj','IV'],[10,'maj','bVII'],[0,'maj','I']]},
+    {ti:`🌗 Modulación paralela súbita`,grados:`I – V – I → i – bVI – V`,why:`El Do se mantiene como ancla, pero de repente la 3ª, 6ª y 7ª se aplastan un semitono. El cerebro siente que sigue en la misma habitación, pero alguien acaba de apagar todas las luces: un cambio de humor bipolar, de la confianza a la depresión en una fracción de segundo.`,songs:`While My Guitar Gently Weeps, Here There and Everywhere`,spec:[[0,'maj','I'],[7,'maj','V'],[0,'maj','I'],[0,'min','i'],[8,'maj','bVI'],[7,'maj','V']]},
+    {ti:`🎸 El salto de rock (mediantes de blues)`,grados:`bIII – IV – I`,why:`Toman notas de la escala de blues (Mib) pero armonizadas como tríadas mayores enteras, subiendo por bloques e ignorando la armonía diatónica. Transmite arrogancia, espectáculo, fanfarria y el espíritu rebelde del rock de estadio.`,songs:`Puente de Sgt. Pepper's, Here Comes the Sun`,spec:[[3,'maj','bIII'],[5,'maj','IV'],[0,'maj','I']]},
+    {ti:`😢 Cliché lineal descendente`,grados:`i – i(maj7) – i7 – i6`,why:`La tríada no cambia, pero la nota base cae cromáticamente semitono a semitono (La, Sol#, Sol, Fa#). Esa fricción dentro de un bloque estático genera una angustia sutil: sufrimiento elegante, el paso inexorable del tiempo y una tensión trágica.`,songs:`Something (bajo), Michelle, Eleanor Rigby`,spec:[[0,'min','i'],[0,'mmaj7','i(maj7)'],[0,'m7','i7'],[0,'m6','i6']]},
+    {ti:`✨ Tercera de Picardía`,grados:`i – V – I(M)`,why:`Toda la canción se construye sobre la 3ª menor (Do natural); en el último acorde la cambian por Do# forzando un acorde mayor. Transmite un final feliz sorprendente, como un rayo de sol atravesando las nubes justo cuando la canción se apaga.`,songs:`Acorde final de And I Love Her`,spec:[[0,'min','i'],[7,'maj','V'],[0,'maj','I']]},
+    {ti:`🎈 Aumentado de paso (V+)`,grados:`I – V+ – I`,why:`El Gaug contiene un Re#, a un semitono del Mi (3ª de Do). Funciona como un imán que atrae la melodía de vuelta a casa con una disonancia onírica por el camino: un mareo agradable, un suspiro romántico antiguo y tensión de cuento de hadas.`,songs:`Oh! Darling, From Me To You`,spec:[[0,'maj','I'],[7,'aug','V+'],[0,'maj','I']]},
+    {ti:`🏀 Cadenas de dominantes secundarios`,grados:`II7 – V7 – I`,why:`El II hecho mayor con séptima (D7) inyecta un Fa# ajeno que exige resolver en Sol: el efecto dominó armónico. Transmite un empuje constante hacia adelante, una urgencia imparable que hace que los estribillos suenen gigantes y coreables.`,songs:`Hey Jude, Eight Days a Week`,spec:[[2,'7','II7'],[7,'7','V7'],[0,'maj','I']]},
+    {ti:`🎬 La mediante cromática bemol`,grados:`I – I7 – IV – bVI – I`,why:`Un salto drástico: ambos acordes comparten solo el Do, mientras las demás notas saltan a lugares oscuros. Transmite "abrir una puerta" a un escenario nuevo, un escalofrío o un cambio de perspectiva súbito.`,songs:`Puente de I Saw Her Standing There`,spec:[[0,'maj','I'],[0,'7','I7'],[5,'maj','IV'],[8,'maj','bVI'],[0,'maj','I']]},
+    {ti:`🍄 La "Mario cadence" triunfal`,grados:`bVI – bVII – I`,why:`Se saltan la resolución clásica V-I y suben por tonos enteros con acordes de la escala menor. El cerebro escucha la oscuridad del bemol y al final aterriza en la tónica mayor: una victoria absoluta y la salida triunfal de un túnel.`,songs:`Lady Madonna, final de Penny Lane`,spec:[[8,'maj','bVI'],[10,'maj','bVII'],[0,'maj','I']]},
+    {ti:`🤠 El bucle mixolidio`,grados:`I – bVII – IV – I`,mode:'mixolidio',why:`Escala mayor con la 7ª bemolizada (Sib): sin Si natural desaparece el dominante clásico (G). Permite un bucle de rock constante que nunca frena con una resolución clásica. Transmite libertad, rebeldía y energía festiva.`,songs:`Dear Prudence (base rítmica)`,spec:[[0,'maj','I'],[10,'maj','bVII'],[5,'maj','IV'],[0,'maj','I']]},
+    {ti:`🌉 Modulación por acorde pivote`,grados:`I – vi – II7 – V`,why:`Cambias de tonalidad usando un acorde compartido (el vi de Do es el ii de Sol). El oyente no se da cuenta de que la canción ha cambiado de tono hasta que ya ha ocurrido. Transmite genialidad narrativa y fluidez extrema.`,songs:`Penny Lane`,spec:[[0,'maj','I'],[9,'min','vi'],[2,'7','II7'],[7,'maj','V']]},
+    {ti:`🕯️ Semidisminuido hacia la tónica`,grados:`IV – iv – iiø7 – I`,why:`Clásicamente el semidisminuido va antes del dominante; The Beatles se saltan el paso y resuelven el tritono interno directamente sobre la tónica. Transmite una fricción agonizantemente hermosa, un lamento fino e íntimo que se disuelve en paz.`,songs:`Because, If I Fell`,spec:[[5,'maj','IV'],[5,'min','iv'],[2,'m7b5','iiø7'],[0,'maj','I']]},
+    {ti:`💥 Acorde suspendido de impacto`,grados:`V11 – I – IV – I`,why:`El puñetazo inicial del F/G (G7sus4) rompe el silencio: un acorde inestable que se queda resonando y demandando tu atención, hasta que arranca el ritmo y resuelve felizmente en el I.`,songs:`El campanazo inicial de A Hard Day's Night`,spec:[[7,'7sus4','V11'],[0,'maj','I'],[5,'maj','IV'],[0,'maj','I']]},
+    {ti:`🎞️ Final de sexta añadida`,grados:`vi – II7 – V7 – I6`,why:`Toda la canción es rock and roll directo y, cuando esperas un acorde de I estruendoso, añaden la 6ª (la nota La): ese toque de jazz antiguo desarma la agresividad y deja una despedida elegante.`,songs:`El "Yeah, yeah, yeah" final de She Loves You`,spec:[[9,'min','vi'],[2,'7','II7'],[7,'7','V7'],[0,'6','I6']]}
+  ]},
+  radiohead:{name:`🧊 Radiohead`,items:[
+    {ti:`🌗 Mediante cromática mayor`,grados:`I – III – IV`,why:`El iii debería ser menor; al forzarlo a Mayor introduces un Re# que choca y "tira" hacia arriba buscando resolver en el Mi del IV. Transmite un desgarro emocional inmediato, salirte de tu propio cuerpo y un anhelo doloroso que te eleva bruscamente.`,songs:`Creep, Airbag`,spec:[[0,'maj','I'],[4,'maj','III'],[5,'maj','IV']]},
+    {ti:`💧 El cuarto menor de aterrizaje`,grados:`IV – iv – I`,why:`Se aplasta la nota central del IV un semitono (Mi→Mib) antes de volver a la tónica, arrastrando la canción al reposo con melancolía. Transmite una aceptación triste, un aterrizaje agridulce, la punzada de un recuerdo doloroso.`,songs:`Creep, No Surprises`,spec:[[5,'maj','IV'],[5,'min','iv'],[0,'maj','I']]},
+    {ti:`⛓️ El lamento histórico`,grados:`i – bVII – bVI – V`,why:`La nota más grave baja cromáticamente semitono a semitono (Lamento Bass del barroco). Transmite asfixia lenta, una fatalidad inevitable y el descenso por unas escaleras hacia el abismo.`,songs:`Exit Music (For a Film)`,spec:[[0,'min','i'],[10,'maj','bVII'],[8,'maj','bVI'],[7,'maj','V']]},
+    {ti:`📐 Movimiento simétrico ascendente`,grados:`I – bIII – II – IV`,why:`Los acordes se mueven en bloques paralelos y simétricos que ignoran la tonalidad central, subiendo y bajando por semitonos y tonos. Transmite sarcasmo, agresividad, desconcierto y locura angular.`,songs:`Riff principal de Just`,spec:[[0,'maj','I'],[3,'maj','bIII'],[2,'maj','II'],[5,'maj','IV']]},
+    {ti:`🔺 Cadencia frigia dominante`,grados:`i – bII – bIII`,why:`Intercalar el bII justo tras la tónica menor crea la distancia armónica más opresiva (un semitono en la raíz). Transmite misticismo absoluto, un sonido exótico y asfixiante de ruinas antiguas o estar bajo el agua.`,songs:`Pyramid Song`,spec:[[0,'min','i'],[1,'maj7','bII'],[3,'maj','bIII']]},
+    {ti:`🪐 Intercambio mixolidio a eolio`,grados:`I – bVII – bVI – V`,why:`Tomar prestados el 7º y 6º grado de la escala menor en contexto mayor genera un muro de sonido aplastante, el sonido del rock clásico pero con disonancias. Transmite paranoia inmensa y la sensación de que algo gigantesco te está aplastando.`,songs:`Paranoid Android, Bodysnatchers`,spec:[[0,'maj','I'],[10,'maj','bVII'],[8,'maj','bVI'],[7,'maj','V']]},
+    {ti:`🌊 Resolución engañosa vi – iv – I`,grados:`vi – iv – I`,why:`El puente cae al oscuro vi, baja aún más a un iv prestado del menor y, cuando parece haber tocado fondo, resuelve milagrosamente en el puro y estable I. Transmite una redención inesperada, como salir a la superficie a coger aire en el último segundo.`,songs:`Nude`,spec:[[9,'min','vi'],[5,'min','iv'],[0,'maj','I']]},
+    {ti:`🛸 El "jazz espacial" (ii – V – I)`,grados:`ii7 – V7 – Imaj7`,why:`La progresión más tradicional del jazz tocada con guitarras procesadas con phaser y eco, convirtiendo una progresión de ascensor en una abducción alienígena pacífica. Transmite una resolución aterciopelada vuelta del revés.`,songs:`Subterranean Homesick Alien`,spec:[[2,'m7','ii7'],[7,'7','V7'],[0,'maj7','Imaj7']]},
+    {ti:`🐟 El vamp dórico`,grados:`i7 – IV – bVImaj7 – bIII`,mode:'dorico',why:`Oscilar entre un acorde menor y el IV mayor activa el modo Dórico: la oscuridad del menor con la chispa de esperanza del 6º grado mayor. Transmite un movimiento constante y fluido, como estar sumergido en una corriente profunda pero cristalina.`,songs:`Weird Fishes/Arpeggi`,spec:[[0,'m7','i7'],[5,'maj','IV'],[8,'maj7','bVImaj7'],[3,'maj','bIII']]},
+    {ti:`🎭 Turnaround cabaretero`,grados:`i – #ivº – V`,why:`Un disminuido justo antes del dominante, puro Nueva Orleans de los años 20: máxima fricción que se resuelve de forma juguetona y macabra hacia el dominante. Transmite un funeral de jazz, ironía, humo de cigarro y teatralidad antigua.`,songs:`Life in a Glasshouse`,spec:[[0,'min','i'],[6,'dim7','#ivº'],[7,'maj','V']]},
+    {ti:`🌅 Modulación por tercera mayor`,grados:`I – ii – IV – I → bVI – bVII – I`,why:`El salto ciego de Mi Mayor a Do Mayor: estos acordes no comparten notas de escala, así que rompe el mapa armónico. Es un despertar brusco — estabas en un sueño melancólico y, de golpe, un muro orquestal gigantesco te golpea.`,songs:`El puente instrumental de Fake Plastic Trees`,spec:[[0,'maj','I'],[2,'min','ii'],[5,'maj','IV'],[0,'maj','I'],[8,'maj','bVI'],[10,'maj','bVII'],[0,'maj','I']]}
+  ]},
+  metronomy:{name:`🪩 Metronomy`,items:[
+    {ti:`🌃 El vamp dórico`,grados:`i7 – IV – bVI – bVII`,mode:'dorico',why:`La piedra rosetta del Nu-Disco: la escala menor da la oscuridad nocturna del club, pero el IV mayor introduce el 6º grado elevado (Fa#) que inyecta un aire cool, urbano y bailable. Suena a caminar con estilo por la ciudad de noche.`,songs:`The Bay, Everything Goes My Way`,spec:[[0,'m7','i7'],[5,'maj','IV'],[8,'maj','bVI'],[10,'maj','bVII']]},
+    {ti:`🌇 Maj7 flotantes (nostalgia lo-fi)`,grados:`Imaj7 – vi7 – IVmaj7 – V`,why:`Oscilar entre I y IV con séptimas mayores elimina la urgencia armónica; la fricción suave de la 7ª crea una textura lujosa. Con un sinte retro transmite una atmósfera etérea, recuerdos de verano, atardeceres y nostalgia elegante.`,songs:`Lately, A Thing For Me`,spec:[[0,'maj7','Imaj7'],[9,'m7','vi7'],[5,'maj7','IVmaj7'],[7,'maj','V']]},
+    {ti:`🕺 Doo-wop sintético`,grados:`I – vi – IV – V`,why:`La progresión más inocente de los 50 tocada con sintetizadores analógicos y baterías rígidas. El contraste entre armonía inocente e instrumentación fría y futurista transmite ironía brillante, un desamor bailado y estética retro-futurista.`,songs:`Love Letters, Heartbreaker`,spec:[[0,'maj','I'],[9,'min','vi'],[5,'maj','IV'],[7,'maj','V']]},
+    {ti:`😎 Intercambio mixolidio`,grados:`I – bVII – IV`,mode:'mixolidio',why:`Eliminan el dominante (G) y usan el bVII prestado (Bb): la clásica del rock and roll transformada en himnos pop de sintetizador. Transmite actitud, chulería, energía de festival y una frescura que te obliga a asentir con la cabeza.`,songs:`Corinne, Salted Caramel Ice Cream`,spec:[[0,'maj','I'],[10,'maj','bVII'],[5,'maj','IV']]},
+    {ti:`⚡ La progresión eolia épica`,grados:`i – bVI – bVII`,why:`Un ascenso por tonos enteros del modo menor natural: arranca en la oscuridad (Am) y sube empujando con acordes mayores. Al no aterrizar en un I mayor, se mantiene en un bucle épico de subida constante: adrenalina fría, luces estroboscópicas y drama electrónico de estadio.`,songs:`Reservoir, The End Of You Too`,spec:[[0,'min','i'],[8,'maj','bVI'],[10,'maj','bVII']]},
+    {ti:`🤖 Tríadas menores paralelas`,grados:`i – ii – iii (menores)`,why:`Acordes menores consecutivos ignorando los mayores naturales rompe el patrón diatónico; desplazar la misma forma por el teclado genera un sonido artificial y alienígena. Transmite excentricidad, frialdad de máquina y un groove robótico muy Kraftwerk.`,songs:`Radio Ladio, Boy Racers`,spec:[[0,'min','i'],[2,'min','ii'],[4,'min','iii']]},
+    {ti:`💔 El cuarto menor oculto`,grados:`IV – iv – I`,why:`En mitad de una canción de baile brillante clavan este intercambio modal para introducir el b6 (Lab del Fm): un pequeño pellizco en el corazón que inyecta un segundo de lágrimas y melancolía pura, dando profundidad emocional al estribillo.`,songs:`Walking in the Dark, Nights Out`,spec:[[5,'maj','IV'],[5,'min','iv'],[0,'maj','I']]},
+    {ti:`🎩 Disminuido de paso (cabaret electrónico)`,grados:`I – #iº7 – ii`,why:`Un disminuido lleno de tritonos para resbalar cromáticamente al ii, puro jazz de los años 20. Con bajos saturados y percusión sintética transmite una elegancia británica cínica, humor negro y el ambiente de un club VIP clandestino.`,songs:`Old Skool, Holiday`,spec:[[0,'maj','I'],[1,'dim7','#iº7'],[2,'min','ii']]},
+    {ti:`♾️ Cadencia plagal estática`,grados:`I – iii – IV – I`,why:`Canciones que carecen del dominante (V): atascados entre IV y I, la resolución es débil y suave, permitiendo repetir el bucle docenas de veces sin saturar. Transmite relajación total, dejarse llevar por la corriente y un viaje ininterrumpido.`,songs:`It's Good To Be Back, The Light`,spec:[[0,'maj','I'],[4,'min','iii'],[5,'maj','IV'],[0,'maj','I']]},
+    {ti:`⏸️ El dominante suspendido`,grados:`ii7 – V7sus4 – Imaj7`,why:`La tensión del dominante pero reteniendo la tónica (Do) dentro del acorde en lugar de la sensible. Deja el groove flotando como si se congelara el tiempo, reteniendo la tensión antes de dejar caer el bajo: una pausa dramática perfecta para la pista de baile.`,songs:`Salted Caramel Ice Cream`,spec:[[2,'m7','ii7'],[7,'7sus4','V7sus4'],[0,'maj7','Imaj7']]},
+    {ti:`🌒 Mediante cromática oscura`,grados:`i – bVII – bVI – bIII`,why:`Un salto de tercera menor: paras la oscuridad total del tono menor y saltas a la luz abierta de su relativo mayor, sin preparación. Transmite abrir los ojos de golpe, un respiro de aire fresco o un destello de luz en una habitación a oscuras.`,songs:`Night Owl`,spec:[[0,'min','i'],[10,'maj','bVII'],[8,'maj','bVI'],[3,'maj','bIII']]}
+  ]},
+  qotsa:{name:`🦂 Queens of the Stone Age`,items:[
+    {ti:`🧛 La escala húngara menor`,grados:`i – #ivº – V`,why:`La firma de Josh Homme: escalas de Europa del Este con la 4ª aumentada (Fa#). El salto del Fa# al Sol genera una tensión cromática brutal, casi de cabaret oscuro. Transmite "vampiro en el desierto": seductor, elegante, pero venenoso y letal.`,songs:`No One Knows, Burn the Witch`,spec:[[0,'min','i'],[6,'dim7','#ivº'],[7,'maj','V']]},
+    {ti:`🧱 El deslizamiento frigio`,grados:`I – bII – I – bVII – I`,why:`Mover el mismo acorde un semitono arriba genera el intervalo más disonante y tenso. Con la afinación grave de la banda, la música choca contra las paredes. Transmite pánico absoluto, agobio, agresividad y un peso de plomo aplastante.`,songs:`Song for the Dead, Someone's in the Wolf`,spec:[[0,'maj','I'],[1,'maj','bII'],[0,'maj','I'],[10,'maj','bVII'],[0,'maj','I']]},
+    {ti:`🏜️ La progresión dórica de subida`,grados:`i – bIII – IV – bVI`,mode:'dorico',why:`El IV mayor dentro de la escala menor (La natural en Do menor) rompe la pesadez del metal clásico: en vez de demoníaco, suena abierto y espacioso. Transmite conducir un muscle car por el desierto a toda velocidad bajo un cielo despejado.`,songs:`Go With The Flow, Little Sister`,spec:[[0,'min','i'],[3,'maj','bIII'],[5,'maj','IV'],[8,'maj','bVI']]},
+    {ti:`🌑 La mediante cromática siniestra`,grados:`i – bIII – bVI`,why:`Se salta la resolución hacia el dominante; saltar por terceras hacia el bVI genera un sonido de marcha oscura. Al no llegar nunca al V, el oyente se siente atrapado en una maquinaria pesada que avanza sin frenos.`,songs:`Estribillo de A Song for the Deaf`,spec:[[0,'min','i'],[3,'maj','bIII'],[8,'maj','bVI']]},
+    {ti:`🪜 Cromatismos ascendentes`,grados:`bVII – VII – I`,why:`Notas de paso cromáticas "prohibidas" tocadas tan rápido que el oído no procesa el choque, pero el sistema nervioso registra un resbalón. Transmite peligro, una caída por las escaleras y agresividad cruda.`,songs:`Fill de guitarra de My God Is The Sun`,spec:[[10,'maj','bVII'],[11,'maj','VII'],[0,'maj','I']]},
+    {ti:`💥 La cadencia rota del desierto`,grados:`i – iv – V – bVI`,why:`Construyes la tensión masiva del V7 preparando el regreso a la tónica oscura, pero de golpe golpeas el bVI mayor: un estruendo monumental. Transmite épica inmediata, el monstruo saliendo de la arena o una revelación violenta.`,songs:`Puente de 3's & 7's`,spec:[[0,'min','i'],[5,'min','iv'],[7,'7','V7'],[8,'maj','bVI']]},
+    {ti:`😵 El bucle de tritono persistente`,grados:`i – bIII – bV – IV`,why:`Atascado entre la tónica y el tritono (el intervalo del diablo), dejándolo sonar como acorde principal en vez de como paso. Transmite enfermedad, paranoia extrema, mareo y una maldad pura sin disfraces.`,songs:`Sick, Sick, Sick`,spec:[[0,'min','i'],[3,'maj','bIII'],[6,'maj','bV'],[5,'maj','IV']]},
+    {ti:`🍸 El acorde menor sexta`,grados:`i6 – V – bVI – V`,why:`Un acorde que debería sonar a piano bar de los años 20, tocado con guitarras distorsionadísimas y un ritmo espástico. La fricción de esa 6ª transmite chulería de gángster y peligro inminente.`,songs:`The Way You Used To Do`,spec:[[0,'m6','i6'],[7,'maj','V'],[8,'maj','bVI'],[7,'maj','V']]},
+    {ti:`☣️ Maj7 con distorsión`,grados:`vi – Imaj7 – IV – III`,why:`La 7ª mayor choca con la distorsión creando un zumbido feo dentro de un acorde precioso: suena literalmente a que una melodía pop muy bonita se está derritiendo o pudriendo al sol.`,songs:`If I Had a Tail, In My Head`,spec:[[9,'min','vi'],[0,'maj7','Imaj7'],[5,'maj','IV'],[4,'maj','III']]}
+  ]},
+  cine:{name:`🎬 Bandas sonoras`,items:[
+    {ti:`⚔️ Zimmer · Épica moderna`,grados:`i – bVI – bIII – bVII`,why:`Zimmer arranca en la oscuridad de la tónica menor y de golpe sube al bVI mayor: en lugar de hundirse en la tristeza, ese salto hacia arriba transmite una heroicidad trágica. Los dos acordes siguientes abren la progresión para darle luz y grandiosidad al campo de batalla.`,songs:`Piratas del Caribe (He's a Pirate), Gladiator`,spec:[[0,'min','i'],[8,'maj','bVI'],[3,'maj','bIII'],[10,'maj','bVII']]},
+    {ti:`🌌 Zimmer · Interstellar`,grados:`i – bVImaj7 – bVII – v`,why:`El salto de Am a Fmaj7 manteniendo notas comunes en el órgano crea un bucle sin dominante puro. Como no hay resolución matemática fuerte, transmite la sensación de estar flotando eternamente en un universo infinito.`,songs:`Interstellar (Cornfield Chase)`,spec:[[0,'min','i'],[8,'maj7','bVImaj7'],[10,'maj','bVII'],[7,'min','v']]},
+    {ti:`⏳ Zimmer · "Time" (la caída)`,grados:`i – V – bVII – IV – bVI – bIII – iv – V`,why:`Un descenso cromático hermoso (cliché lineal) donde la tensión máxima es el choque final entre iv y V. Tras bajar suavemente durante 6 acordes, te chocas con el dominante puro que te obliga a volver al principio: la pesadez de que el tiempo se agota.`,songs:`Origen (Inception · "Time")`,spec:[[0,'min','i'],[7,'maj','V'],[10,'maj','bVII'],[5,'maj','IV'],[8,'maj','bVI'],[3,'maj','bIII'],[5,'min','iv'],[7,'maj','V']]},
+    {ti:`🪐 Williams · La Marcha Imperial`,grados:`i – bvi – i – V7`,why:`Tras asentar la tónica con un ritmo marcial, Williams salta a un acorde menor a una tercera mayor de distancia (bvi), rompiendo las reglas diatónicas. Al caer a un acorde tan lejano y oscuro, transmite una maldad implacable, alienígena y aplastante.`,songs:`Star Wars (La Marcha Imperial)`,spec:[[0,'min','i'],[8,'min','bvi'],[0,'min','i'],[7,'7','V7']]},
+    {ti:`🚲 Williams · E.T. (vuelo mágico)`,grados:`I – II`,mode:'lidio',why:`Tocar un acorde de II mayor manteniendo el bajo en la tónica introduce la 4ª aumentada del modo Lidio frotándose contra el I. Este choque levanta la melodía hacia arriba, desafiando la gravedad: el asombro infantil de que las bicicletas puedan volar.`,songs:`E.T. (Flying Theme)`,spec:[[0,'maj','I'],[2,'maj','II']]},
+    {ti:`✨ Williams · Tema de la Fuerza`,grados:`i – IV – bVI – V`,why:`La oscilación inicial de Cm a F mete un Fa mayor en contexto menor, inyectando un destello de luz (La natural) en medio de la tristeza. Transmite el despertar de un héroe perdido que de repente encuentra su destino y su nobleza.`,songs:`Star Wars (Binary Sunset)`,spec:[[0,'min','i'],[5,'maj','IV'],[8,'maj','bVI'],[7,'maj','V']]},
+    {ti:`💍 Shore · El Anillo Único`,grados:`i – bvi – i – biii`,why:`El salto antinatural a un acorde menor fuera de la escala (compartiendo solo una nota) hace que el cerebro pierda el suelo bajo sus pies. Un movimiento que suena a seducción tóxica y corrupción inevitable, perfecto para el Anillo.`,songs:`El Señor de los Anillos (tema de Sauron)`,spec:[[0,'min','i'],[8,'min','bvi'],[0,'min','i'],[3,'min','biii']]},
+    {ti:`🏞️ Shore · La Comarca`,grados:`I – ii – iii – IV – V – I`,why:`Un ascenso ininterrumpido y sin saltos, sin trucos cromáticos ni modulaciones oscuras. Subir la escala paso a paso de forma tan pura e inocente transmite la seguridad del hogar, la paz rústica y la ausencia total de peligro.`,songs:`El Señor de los Anillos (Concerning Hobbits)`,spec:[[0,'maj','I'],[2,'min','ii'],[4,'min','iii'],[5,'maj','IV'],[7,'maj','V'],[0,'maj','I']]},
+    {ti:`🔪 Herrmann · La tensión de Hitchcock`,grados:`i(maj7) – i7 – i6 – bVI7`,why:`La locura ocurre en el primer acorde: la tríada triste de menor junto a un Si natural estridente que pide resolver y no resuelve. El paso al i7 relaja un milímetro antes de volver a asfixiarte. Transmite vértigo, paranoia y psicosis.`,songs:`Vértigo, Psicosis (Bernard Herrmann)`,spec:[[0,'mmaj7','i(maj7)'],[0,'m7','i7'],[0,'m6','i6'],[8,'7','bVI7']]},
+    {ti:`🦇 Elfman · La progresión del Murciélago`,grados:`i – bVI – bV – V`,why:`Coge la música heroica (i a bVI) y de golpe mete un acorde a un tritono de distancia (bV) antes del dominante. Esa nota ajena suena a carnaval macabro, gárgolas de piedra y un superhéroe tan loco como los villanos a los que persigue.`,songs:`Batman (1989), Eduardo Manostijeras`,spec:[[0,'min','i'],[8,'maj','bVI'],[6,'maj','bV'],[7,'maj','V']]},
+    {ti:`💉 Mansell · La caída de Réquiem`,grados:`i – bVI – bIII – bVII`,why:`La progresión épica moderna repetida hasta que el final cambia y mete un dominante que rompe la monotonía y empuja a un clímax violento. Transmite la aceleración del pulso, el pánico de una sobredosis y la caída implacable hacia la locura.`,songs:`Réquiem por un Sueño (Lux Aeterna)`,spec:[[0,'min','i'],[8,'maj','bVI'],[3,'maj','bIII'],[10,'maj','bVII']]},
+    {ti:`🤠 Morricone · Spaghetti Western`,grados:`i – bVII – bVI – bVII – i`,why:`Morricone evita el dominante clásico usando el bVII para ir y volver a la tónica (modo Dórico/Eólico). Este movimiento sin tensión clásica suena rudimentario, sucio y folclórico: el calor del desierto, el viento en un pueblo fantasma y un duelo a revólver.`,songs:`El Bueno, el Feo y el Malo (The Ecstasy of Gold)`,spec:[[0,'min','i'],[10,'maj','bVII'],[8,'maj','bVI'],[10,'maj','bVII'],[0,'min','i']]},
+    {ti:`🛍️ Newman · El vacío suburbano`,grados:`Isus2 – IVsus2 – vi – V`,why:`Quitarle la tercera a los acordes principales y tocarlos en el registro altísimo del piano pierde todo el "peso" humano. Transmite observar una bolsa de plástico flotando en el viento: frío, vacío, frágil y dolorosamente hermoso.`,songs:`American Beauty (Any Other Name)`,spec:[[0,'sus2','Isus2'],[5,'sus2','IVsus2'],[9,'min','vi'],[7,'maj','V']]},
+    {ti:`🎈 Giacchino · Una vida en 3 minutos`,grados:`I – Imaj7 – I7 – IV – iv – I`,why:`Mientras el bloque del acorde se mantiene estable, una sola nota cae (Fa, Mi, Mib) hasta obligar a saltar al IV. Pura nostalgia clásica de los años 30: el paso del tiempo, el envejecimiento y recuerdos alegres que poco a poco se vuelven dolorosos.`,songs:`Up (Married Life)`,spec:[[0,'maj','I'],[0,'maj7','Imaj7'],[0,'7','I7'],[5,'maj','IV'],[5,'min','iv'],[0,'maj','I']]},
+    {ti:`🐉 Powell · El vuelo mixolidio`,grados:`I – bVII – IV – I – bIII – IV – V`,why:`El bucle inicial con el bVII mayor (Mixolidio) le da el sabor a música celta y gaita escocesa; metido en una orquesta masiva a tempo rapidísimo, transmite la pura inyección de adrenalina de la libertad y cabalgar por los cielos.`,songs:`Cómo Entrenar a Tu Dragón (Test Drive)`,spec:[[0,'maj','I'],[10,'maj','bVII'],[5,'maj','IV'],[0,'maj','I'],[3,'maj','bIII'],[5,'maj','IV'],[7,'maj','V']]}
+  ]}
+};
+
+/* ===== 3) VOICINGS ===== */
+const TUNING=[40,45,50,55,59,64];
+function pcOf(m){return((m%12)+12)%12;}
+function midiFreq(m){return 440*Math.pow(2,(m-69)/12);}
+function cartesian(arrs,cb,idx=0,acc=[]){if(idx===arrs.length){cb(acc.slice());return;}for(const v of arrs[idx]){acc.push(v);cartesian(arrs,cb,idx+1,acc);acc.pop();}}
+function generateVoicings(chordPcs,rootPc,opts={}){const maxFret=opts.maxFret??14,span=opts.span??4,minSounding=opts.minSounding??4;const results=[],seen=new Set();
+  for(let base=0;base<=maxFret-1;base++){const stringOpts=TUNING.map(open=>{const o=[-1];if(chordPcs.has(pcOf(open)))o.push(0);for(let f=Math.max(1,base);f<=base+span-1&&f<=maxFret;f++){if(chordPcs.has(pcOf(open+f)))o.push(f);}return o;});
+    cartesian(stringOpts,combo=>{const sounding=combo.filter(f=>f>=0);if(sounding.length<minSounding)return;const fretted=combo.filter(f=>f>0);if(fretted.length){const mn=Math.min(...fretted),mx=Math.max(...fretted);if(mx-mn>=span)return;}
+      if(combo.includes(0)&&fretted.length&&Math.max(...fretted)>5)return;const present=new Set();let lowestPc=null;
+      for(let i=0;i<6;i++)if(combo[i]>=0){const pc=pcOf(TUNING[i]+combo[i]);present.add(pc);if(lowestPc===null)lowestPc=pc;}
+      for(const pc of chordPcs)if(!present.has(pc))return;if(lowestPc!==rootPc)return;const key=combo.join(',');if(seen.has(key))return;seen.add(key);results.push(buildVoicing(combo,rootPc));});}
+  results.sort((a,b)=>b.score-a.score);return results.slice(0,80);}
+function buildVoicing(frets,rootPc,capo){capo=capo||0;const fretted=frets.map((f,i)=>({f,i})).filter(o=>o.f>0);const minF=fretted.length?Math.min(...fretted.map(o=>o.f)):0;const maxF=fretted.length?Math.max(...fretted.map(o=>o.f)):0;
+  const atMin=fretted.filter(o=>o.f===minF);let barre=null;if(!capo&&minF>0&&atMin.length>=2){const from=Math.min(...atMin.map(o=>o.i)),to=Math.max(...atMin.map(o=>o.i));barre={fret:minF,from,to};}
+  const fingers=new Array(6).fill(0);if(barre){for(let i=barre.from;i<=barre.to;i++)if(frets[i]===barre.fret)fingers[i]=1;}
+  const rest=fretted.filter(o=>!(barre&&o.f===barre.fret)).sort((a,b)=>a.f-b.f||a.i-b.i);let fg=barre?2:1;for(const o of rest){fingers[o.i]=Math.min(fg,4);fg++;}
+  const open=frets.filter(f=>f===0).length;const sounding=frets.map((f,i)=>({f,i})).filter(o=>o.f>=0);const lo=Math.min(...sounding.map(o=>o.i)),hi=Math.max(...sounding.map(o=>o.i));let internal=0;for(let i=lo;i<=hi;i++)if(frets[i]<0)internal++;
+  let score=1.2-(maxF-minF)*0.06-minF*0.02-internal*0.18-fretted.length*0.025+open*0.05+sounding.length*0.015;
+  const tones=[],intervals=[];for(let i=0;i<6;i++){if(frets[i]>=0){const pc=pcOf(TUNING[i]+frets[i]);tones.push(pc);intervals.push(((pc-rootPc)%12+12)%12);}else{tones.push(null);intervals.push(null);}}
+  const type=capo?'abierto (capo)':(barre?'cejilla':(open>0?'abierto':'móvil'));const zone=capo?('capo '+capo):(minF===0?(open>0?'abiertos':'0'):(minF+'–'+maxF));
+  return {frets:frets.slice(),fingers,barre,minF,maxF,open,score,type,zone,tones,intervals,capo};}
+const OPEN_SHAPES=[
+  {q:'maj',rootPc:4,frets:[0,2,2,1,0,0]},{q:'maj',rootPc:9,frets:[-1,0,2,2,2,0]},{q:'maj',rootPc:2,frets:[-1,-1,0,2,3,2]},{q:'maj',rootPc:0,frets:[-1,3,2,0,1,0]},{q:'maj',rootPc:7,frets:[3,2,0,0,0,3]},
+  {q:'min',rootPc:4,frets:[0,2,2,0,0,0]},{q:'min',rootPc:9,frets:[-1,0,2,2,1,0]},{q:'min',rootPc:2,frets:[-1,-1,0,2,3,1]},
+  {q:'7',rootPc:4,frets:[0,2,0,1,0,0]},{q:'7',rootPc:9,frets:[-1,0,2,0,2,0]},{q:'7',rootPc:2,frets:[-1,-1,0,2,1,2]},{q:'7',rootPc:7,frets:[3,2,0,0,0,1]},{q:'7',rootPc:0,frets:[-1,3,2,3,1,0]},
+  {q:'maj7',rootPc:0,frets:[-1,3,2,0,0,0]},{q:'maj7',rootPc:9,frets:[-1,0,2,1,2,0]},{q:'maj7',rootPc:2,frets:[-1,-1,0,2,2,2]},
+  {q:'m7',rootPc:9,frets:[-1,0,2,0,1,0]},{q:'m7',rootPc:4,frets:[0,2,0,0,0,0]},{q:'m7',rootPc:2,frets:[-1,-1,0,2,1,1]},
+  {q:'sus4',rootPc:4,frets:[0,2,2,2,0,0]},{q:'sus4',rootPc:9,frets:[-1,0,2,2,3,0]},{q:'sus4',rootPc:2,frets:[-1,-1,0,2,3,3]},{q:'7sus4',rootPc:9,frets:[-1,0,2,0,3,0]}];
+function capoVoicingFor(chord,capo){const cands=OPEN_SHAPES.filter(s=>s.q===chord.quality&&(s.rootPc+capo)%12===chord.rootPc);if(!cands.length)return null;
+  let best=null,bestSpan=99;cands.forEach(s=>{const fr=s.frets.filter(f=>f>0);const span=fr.length?Math.max(...fr)-Math.min(...fr):0;if(span<bestSpan){bestSpan=span;best=s;}});
+  return buildVoicing(best.frets.map(f=>f<0?-1:f+capo),chord.rootPc,capo);}
+
+/* ===== 4) AUDIO (offline) ===== */
+let ac=null, masterGain=null, activeNodes=[], pendingTimers=[];
+function actx(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();masterGain=ac.createGain();masterGain.gain.value=0.9;
+  const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=70;masterGain.connect(hp);hp.connect(ac.destination);}
+  if(ac.state==='suspended')ac.resume();return ac;}
+function track(node){activeNodes.push(node);node.onended=()=>{const i=activeNodes.indexOf(node);if(i>=0)activeNodes.splice(i,1);};}
+function stopAllAudio(){activeNodes.slice().forEach(n=>{try{n.stop(0);}catch(e){}try{n.disconnect();}catch(e){}});activeNodes=[];
+  pendingTimers.forEach(id=>clearTimeout(id));pendingTimers=[];state.playingIdx=-1;markPlaying();}
+// Guitarra: cuerda pulsada (Karplus-Strong)
+function pluck(freq,when,dur,gainv,bright){const a=actx();const sr=a.sampleRate;const N=Math.max(2,Math.round(sr/freq));const len=Math.floor(sr*dur);const buf=a.createBuffer(1,len,sr);const d=buf.getChannelData(0);
+  const y=new Float32Array(N);for(let i=0;i<N;i++)y[i]=Math.random()*2-1;let idx=0;const damp=0.9958;
+  for(let i=0;i<len;i++){const ni=(idx+1)%N;const v=damp*0.5*(y[idx]+y[ni]);d[i]=y[idx];y[idx]=v;idx=ni;}
+  const src=a.createBufferSource();src.buffer=buf;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=bright||3600;const g=a.createGain();const t=when??a.currentTime;
+  g.gain.setValueAtTime(gainv??0.5,t);g.gain.setTargetAtTime(0.0001,t+dur*0.6,0.35);src.connect(lp);lp.connect(g);g.connect(masterGain);src.start(t);src.stop(t+dur);track(src);}
+// Sintetizador genérico (aditivo/sustraído) con envolvente ADSR
+function synthNote(freq,when,dur,gainv,sp){const a=actx();const t=when??a.currentTime;
+  const env=a.createGain();const peak=(gainv??0.5)*(sp.level??0.5);
+  env.gain.setValueAtTime(0.0001,t);
+  env.gain.exponentialRampToValueAtTime(peak,t+(sp.attack??0.005));
+  if(sp.sustain!=null){const sl=Math.max(0.0001,peak*sp.sustain);env.gain.exponentialRampToValueAtTime(sl,t+(sp.attack??0.005)+(sp.decay??0.1));
+    env.gain.setValueAtTime(sl,Math.max(t+(sp.attack??0.005)+(sp.decay??0.1),t+dur-(sp.release??0.2)));env.gain.exponentialRampToValueAtTime(0.0001,t+dur);}
+  else{env.gain.exponentialRampToValueAtTime(0.0001,t+dur);}
+  let out=env;if(sp.filter){const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=sp.filter;f.Q.value=sp.Q??0.7;env.connect(f);out=f;}
+  out.connect(masterGain);
+  sp.partials.forEach(p=>{const o=a.createOscillator();o.type=p.type||'sine';o.frequency.value=freq*(p.mult||1);if(p.detune)o.detune.value=p.detune;
+    const g=a.createGain();g.gain.value=p.gain||1;o.connect(g);g.connect(env);o.start(t);o.stop(t+dur+0.05);track(o);});}
+const TIMBRES={
+  guitar:{off:0.028,dur:2.4,play:(f,w,d,g)=>pluck(f,w,d,g,3600)},
+  nylon:{off:0.03,dur:2.2,play:(f,w,d,g)=>pluck(f,w,d,g,2200)},
+  piano:{off:0.012,dur:1.9,play:(f,w,d,g)=>synthNote(f,w,d,g,{partials:[{mult:1,gain:1},{mult:2,gain:0.18},{mult:3,gain:0.05}],attack:0.003,filter:4600,level:0.5})},
+  rhodes:{off:0.012,dur:2.2,play:(f,w,d,g)=>synthNote(f,w,d,g,{partials:[{mult:1,gain:1},{mult:2,gain:0.12},{mult:5,gain:0.05,type:'sine'}],attack:0.004,filter:3000,level:0.55})},
+  cuerdas:{off:0.02,dur:3.0,play:(f,w,d,g)=>synthNote(f,w,d,g,{partials:[{type:'sawtooth',mult:1,gain:0.45,detune:-7},{type:'sawtooth',mult:1,gain:0.45,detune:7}],attack:0.16,decay:0.1,sustain:0.85,release:0.5,filter:2400,level:0.4})},
+  organo:{off:0.006,dur:2.0,play:(f,w,d,g)=>synthNote(f,w,d,g,{partials:[{mult:1,gain:0.7},{mult:2,gain:0.5},{mult:3,gain:0.3},{mult:4,gain:0.18}],attack:0.008,decay:0.02,sustain:1,release:0.06,filter:4200,level:0.42})},
+  campana:{off:0.05,dur:3.0,play:(f,w,d,g)=>synthNote(f,w,d,g,{partials:[{mult:1,gain:1},{mult:2.76,gain:0.4},{mult:5.4,gain:0.18}],attack:0.002,filter:7000,level:0.45})},
+  sinte:{off:0.018,dur:2.4,play:(f,w,d,g)=>synthNote(f,w,d,g,{partials:[{type:'sawtooth',mult:1,gain:0.5},{type:'sawtooth',mult:0.5,gain:0.22}],attack:0.01,decay:0.18,sustain:0.6,release:0.25,filter:1900,Q:3,level:0.45})}
+};
+function voiceNote(freq,when,dur,gainv){(TIMBRES[state.timbre]||TIMBRES.guitar).play(freq,when,dur,gainv);}
+function strum(v,when,noteDur){const tb=TIMBRES[state.timbre]||TIMBRES.guitar;const t=when??actx().currentTime;let k=0;const nd=noteDur?Math.max(0.8,Math.min(noteDur,6)):tb.dur;
+  for(const i of [0,1,2,3,4,5]){const f=v.frets[i];if(f<0)continue;voiceNote(midiFreq(TUNING[i]+f),t+k*tb.off,nd,0.5);k++;}}
+function arpeggio(v){const tb=TIMBRES[state.timbre]||TIMBRES.guitar;const t=actx().currentTime;let k=0;for(let i=0;i<6;i++){const f=v.frets[i];if(f<0)continue;voiceNote(midiFreq(TUNING[i]+f),t+k*0.2,Math.min(tb.dur,1.6),0.55);k++;}}
+
+/* ===== 5) RELACIÓN ENTRE ACORDES ===== */
+function relationship(a,b){
+  const iv=((b.rootPc-a.rootPc)%12+12)%12;
+  const posA=(a.rootPc*7)%12,posB=(b.rootPc*7)%12;let steps=((posB-posA)%12+12)%12;if(steps>6)steps-=12;
+  const common=[...a.pcs].filter(pc=>b.pcs.has(pc)).length;
+  let named=null;const ar=a.rom,br=b.rom;
+  if(/^V/.test(ar)&&ar.includes('/')){const tgt=ar.split('/')[1];if(br===tgt)named='Resolución de dominante secundaria';}
+  if(!named&&a.func==='sus'&&b.rootPc===a.rootPc)named='Resuelve la suspensión';
+  if(!named){
+    if((ar==='V'||ar==='V7'||ar==='v')&&(br==='I'||br==='i'))named='Cadencia auténtica (V→I)';
+    else if(ar==='IV'&&br==='I')named='Cadencia plagal · "amén"';
+    else if(ar==='iv'&&(br==='I'||br==='i'))named='Plagal menor (iv→I)';
+    else if(ar==='vi'&&br==='IV')named='Giro "volar" (vi→IV)';
+    else if((ar==='ii'||ar==='iiº')&&(br==='V'||br==='V7'))named='ii→V (preparación)';
+    else if(ar==='bVII'&&br==='I')named='bVII→I (rockero)';
+    else if((ar==='V'||ar==='V7')&&br==='vi')named='Cadencia rota (V→vi)';
+  }
+  let motion;
+  if(steps===0)motion=iv===0?'mismo fundamental':'mismo eje del círculo';
+  else if(steps===-1)motion='↓ 5ª (movim. fuerte)';
+  else if(steps===1)motion='↑ 5ª';
+  else motion=(steps<0?'↺ ':'↻ ')+Math.abs(steps)+' quintas';
+  return {named,motion,common,steps,iv};
+}
+
+/* ===== 6) ESTADO ===== */
+const state={tonicPc:0,mode:'major',sevenths:false,lang:'es',builderTab:'intent',progression:[],strategy:'auto',capo:0,playingIdx:-1,modTarget:7,modMode:'major',timbre:'guitar',labelMode:'finger',beatsPerChord:2,showScale:false,chainTgt:'vi',chainDepth:2,selectedIdx:-1,maestro:'altozano',maestroSel:0,playStyle:'strum',arpRate:3};
+function computeVoicings(ch){ch.allV=generateVoicings(ch.pcs,ch.rootPc);ch.vIndex=ch.vIndex||0;ch.userPicked=ch.userPicked||false;return ch;}
+function currentVoicing(ch){if(ch._extra)return ch._extra;return ch.allV[ch.vIndex]||ch.allV[0];}
+function fillTonicSelect(){const sel=document.getElementById('tonic');sel.innerHTML='';(state.mode==='major'?MAJOR_TONICS:MINOR_TONICS).forEach((nm,pc)=>{const o=document.createElement('option');o.value=pc;o.textContent=state.lang==='es'?esName(nm):nm;sel.appendChild(o);});sel.value=state.tonicPc;}
+
+/* ===== 7) BUILDER ===== */
+function renderBuilder(){const body=document.getElementById('tabBody');
+  if(state.builderTab==='intent'){
+    body.innerHTML=`<p class="sub">Elige <b>qué quieres transmitir</b>. La app crea la progresión con los recursos del método; luego la ajustas.</p>
+      <div class="intent">${INTENTS.map(it=>`<button class="intentbtn" data-id="${it.id}"><div class="ti">${it.ti}</div><div class="td">${it.td}</div><div class="tp">${it.prog}</div></button>`).join('')}</div>
+      <p class="sub" style="margin-top:10px;">Las intenciones se construyen en Mayor sobre la tónica elegida.</p>`;
+    body.querySelectorAll('.intentbtn').forEach(b=>b.onclick=()=>loadIntent(b.dataset.id));
+  }else if(state.builderTab==='diatonic'){const chs=diatonicChords();const mi=MODE_INFO[state.mode];
+    const charNote=mi&&mi.char!=null?noteLbl((state.tonicPc+mi.char)%12):null;
+    const banner=(mi&&!isPlainMode(state.mode))?`<div class="usage" style="margin:6px 0 10px;">🌗 <b>Modo ${mi.label}</b> · nota característica: <b>${charNote} (${mi.charTxt})</b>. ${mi.tip} Actívala en el editor con 🎼 Escala para verla en el diapasón.</div>`:'';
+    body.innerHTML=`<p class="sub">Acordes de <b>${state.lang==='es'?esName(tonicNameFor(state.tonicPc,state.mode)):tonicNameFor(state.tonicPc,state.mode)} ${mi?mi.label:''}</b>.</p>${banner}<div class="grid2">${chs.map(ch=>chipHTML(ch)).join('')}</div>`;
+    wireChips(body,chs);
+  }else if(state.builderTab==='spice'){const groups=[['Dominantes secundarias',secondaryDominants()],['Segundos secundarios',secondarySeconds()],['Sus4',susChords()],[(state.mode==='major'?'Préstamos (tonalidad extendida)':'Recursos del modo menor'),borrowedChords()]];
+    body.innerHTML=`<p class="sub">“Especias”: acordes invitados que dan color. Tócalos y la app te <b>explica cómo y dónde usarlos</b> con un ejemplo.</p>`+groups.map(([t,chs])=>`<div style="margin-bottom:10px;"><div style="margin:6px 0;font-weight:700;font-size:12px;">${t}</div><div class="grid2">${chs.map(ch=>chipHTML(ch)).join('')}</div></div>`).join('');
+    wireChips(body,[].concat(...groups.map(g=>g[1])),true);
+  }else if(state.builderTab==='table'){body.innerHTML=renderTable();wireTable(body);
+  }else{const figs=Object.keys(MAESTROS);if(!MAESTROS[state.maestro])state.maestro=figs[0];const fig=MAESTROS[state.maestro];
+    const subTabs=figs.map(k=>`<button class="mtab ${state.maestro===k?'on':''}" data-mfig="${k}">${MAESTROS[k].name}</button>`).join('');
+    const cards=fig.items.map((it,i)=>`<button class="intentbtn ${state.maestroSel===i?'sel':''}" data-mi="${i}"><div class="ti">${it.ti}</div><div class="tp">${it.grados}</div>${it.songs?`<div class="td">🎵 ${it.songs.split(',')[0].trim()}…</div>`:''}</button>`).join('');
+    body.innerHTML=`<p class="sub">Progresiones explicadas por analistas. Toca una y su <b>teoría completa + canciones reales</b> sale en el panel de la derecha (se queda fijo y se actualiza al elegir otra).</p>
+      <div class="tabs" style="margin-bottom:10px;">${subTabs}</div><div class="intent">${cards}</div>`;
+    body.querySelectorAll('.mtab').forEach(b=>b.onclick=()=>{state.maestro=b.dataset.mfig;state.maestroSel=0;renderBuilder();});
+    body.querySelectorAll('[data-mi]').forEach(b=>b.onclick=()=>{state.maestroSel=+b.dataset.mi;renderBuilder();});}
+  renderMaestroDetail();
+  const lg=document.getElementById('legend');const used=[...new Set(diatonicChords().map(c=>c.func))];
+  lg.innerHTML=used.map(f=>{const fn=FUNC[f];return `<div class="lg"><span class="dot" style="background:${fn.c}"></span>${fn.e} ${fn.label}</div>`;}).join('');
+}
+function chipHTML(ch){return `<button class="chordbtn" data-k="${ch.rom}|${ch.rootPc}|${ch.quality}" style="--fc:${ch.fc}"><span class="plus">+ añadir</span><div class="top"><span class="rom">${ch.rom}</span><span>${ch.emo}</span></div><div class="nm">${ch.name}</div><div class="fn">${ch.fnLabel}</div></button>`;}
+function wireChips(scope,chords,guided){scope.querySelectorAll('.chordbtn').forEach(b=>{b.onclick=()=>{const ch=chords.find(c=>(c.rom+'|'+c.rootPc+'|'+c.quality)===b.dataset.k);if(!ch)return;if(guided)openGuidance(ch);else addChord({...ch,pcs:new Set(ch.pcs)});};});}
+function renderTable(){
+  const dia=diatonicChords();const sd=secondaryDominants();
+  const head=dia.map(ch=>`<div class="tcell" style="--fc:${ch.fc}"><div class="tr">${ch.rom} ${ch.emo}</div><div class="tn">${ch.name}</div></div>`).join('');
+  const rows=sd.map(ch=>{const tr=ch.rom.split('/')[1];const tgt=dia.find(c=>c.rom===tr);const char=(ch.fnLabel.split('·')[1]||'').trim();
+    return `<div class="trow"><div class="tcell sec" data-k="${ch.rom}|${ch.rootPc}|${ch.quality}"><div class="tr">${ch.rom}</div><div class="tn">${ch.name}</div></div><span class="tar">→</span><div class="tcell" style="--fc:${tgt.fc}"><div class="tr">${tgt.rom} ${tgt.emo}</div><div class="tn">${tgt.name}</div></div>${char?`<span class="muted tchar">${char}</span>`:''}</div>`;}).join('');
+  const targets=diatonicChords().filter(c=>c.quality!=='dim'&&c.quality!=='m7b5');
+  const tgtOpts=targets.map(c=>`<option value="${c.rom}" ${state.chainTgt===c.rom?'selected':''}>${c.rom} (${c.name})</option>`).join('');
+  const depthOpts=[1,2,3,4].map(d=>`<option value="${d}" ${state.chainDepth===d?'selected':''}>${d}</option>`).join('');
+  return `<p class="sub">Tabla de <b>dominantes secundarias</b> de ${state.lang==='es'?esName(tonicNameFor(state.tonicPc,state.mode)):tonicNameFor(state.tonicPc,state.mode)} ${MODE_INFO[state.mode].label}. Cada 🚀 (borde rojo) es el V7 "invitado" que resuelve en su objetivo. Tócala para ver el ejemplo e insertar el salto <b>V7/x → x</b>.</p>
+    <div class="tblwrap"><div class="thead">${head}</div>${rows}</div>
+    <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px;">
+      <div style="font-weight:700;font-size:13px;margin-bottom:4px;">🔗 Cadena de dominantes (la secundaria de la secundaria…)</div>
+      <p class="sub">Cada dominante puede tener su propia dominante. La cadena resuelve por quintas, eslabón a eslabón, hasta tu objetivo.</p>
+      <div class="modrow"><span class="muted">Objetivo:</span><select id="chainTgt">${tgtOpts}</select><span class="muted">Eslabones:</span><select id="chainDepth">${depthOpts}</select></div>
+      <div class="gchips" id="chainChips"></div>
+      <div class="playrow"><button class="btn" id="chainPlay">▶ Escuchar</button><button class="btn primary" id="chainAdd">➕ Insertar cadena</button></div>
+    </div>`;
+}
+function buildDomChain(){
+  const target=diatonicChords().find(c=>c.rom===state.chainTgt)||diatonicChords()[4];const depth=state.chainDepth;
+  const roots=[];let cur=target.rootPc;for(let k=0;k<depth;k++){cur=(cur+7)%12;roots.push(cur);}
+  const chain=[];for(let k=depth-1;k>=0;k--){const rom='V7/'.repeat(k+1)+target.rom;chain.push(makeChord(roots[k],'7',rom,'secondary',{fnLabel:'Dominante secundaria',why:'Eslabón de la cadena: resuelve en el siguiente acorde por quinta descendente.'}));}
+  return {chain,target:{...target,pcs:new Set(target.pcs)}};
+}
+function renderChain(){const {chain,target}=buildDomChain();const full=chain.concat([target]);
+  const wrap=document.getElementById('chainChips');if(!wrap)return;
+  wrap.innerHTML=full.map((c,i)=>`${i?'<span class="ar">→</span>':''}<div class="gchip" style="--fc:${c.fc}"><div class="gr">${c.rom}</div><div class="gn">${c.name}</div></div>`).join('');
+  window._chainFull=full;
+}
+function wireTable(scope){const sd=secondaryDominants();scope.querySelectorAll('.tcell.sec').forEach(b=>b.onclick=()=>{const ch=sd.find(c=>(c.rom+'|'+c.rootPc+'|'+c.quality)===b.dataset.k);if(ch)openGuidance(ch);});
+  const ct=scope.querySelector('#chainTgt');if(ct)ct.onchange=e=>{state.chainTgt=e.target.value;renderChain();};
+  const cd=scope.querySelector('#chainDepth');if(cd)cd.onchange=e=>{state.chainDepth=+e.target.value;renderChain();};
+  const cp=scope.querySelector('#chainPlay');if(cp)cp.onclick=()=>playSnippet(window._chainFull||[]);
+  const ca=scope.querySelector('#chainAdd');if(ca)ca.onclick=()=>{(window._chainFull||[]).forEach(c=>{const cc={...c,pcs:new Set(c.pcs)};computeVoicings(cc);state.progression.push(cc);});applyStrategy();renderAll();};
+  renderChain();}
+function loadIntent(id){const it=INTENTS.find(x=>x.id===id);if(!it)return;const built=it.build().map(ch=>computeVoicings(ch));state.progression=state.progression.concat(built);applyStrategy();renderAll();}
+function addChord(ch){computeVoicings(ch);state.progression.push(ch);applyStrategy();renderAll();}
+
+/* ===== 8) ESTRATEGIAS ===== */
+function applyStrategy(){const s=state.strategy;state.capo=0;const ci=document.getElementById('capoInfo');
+  if(s==='capo'){let found=-1;for(let k=0;k<=9;k++){if(state.progression.length&&state.progression.every(ch=>capoVoicingFor(ch,k))){found=k;break;}}
+    if(found>=0){state.capo=found;state.progression.forEach(ch=>ch._strat=capoVoicingFor(ch,found));ci.textContent='✓ Capo en traste '+found;}
+    else{state.progression.forEach(ch=>{const o=ch.allV.find(v=>v.type==='abierto');ch._strat=o||ch.allV[0];});ci.textContent='Sin capo único · posiciones abiertas posibles';}
+  }else if(/^shell/.test(s)){
+    if(s==='shellzone'){const cand=state.progression.map(ch=>[0,1,2].map(ri=>shellVoicing(ch,ri)).filter(Boolean));
+      let bestZ=0,bestCost=1e9;for(let z=0;z<=12;z++){let cost=0,ok=true;cand.forEach(list=>{let best=1e9;list.forEach(v=>{const c=Math.abs(v.minF-z);if(c<best)best=c;});if(best===1e9)ok=false;cost+=best;});if(ok&&cost<bestCost){bestCost=cost;bestZ=z;}}
+      state.progression.forEach((ch,i)=>{let best=null,bc=1e9;cand[i].forEach(v=>{const c=Math.abs(v.minF-bestZ);if(c<bc){bc=c;best=v;}});ch._strat=best||ch.allV[0];});
+      if(state.progression.length)ci.textContent='Shell · misma zona ~ traste '+bestZ;}
+    else{const ri={shell6:0,shell5:1,shell4:2,shell3:3}[s];state.progression.forEach(ch=>{ch._strat=shellVoicing(ch,ri)||ch.allV[0];});ci.textContent='Shell (R-3-7) · raíz en '+['6ª','5ª','4ª','3ª'][ri]+' cuerda';}
+  }else{ci.textContent='';
+    if(s==='barre'){state.progression.forEach(ch=>{const b=ch.allV.filter(v=>v.type==='cejilla').sort((a,b)=>a.minF-b.minF);ch._strat=b[0]||ch.allV.find(v=>v.open===0)||ch.allV[0];});}
+    else if(s==='zone'){let bestZ=0,bestCost=1e9;for(let z=0;z<=9;z++){let cost=0,ok=true;state.progression.forEach(ch=>{let best=1e9;ch.allV.forEach(v=>{const c=Math.abs(v.minF-z)+(v.open?0.3:0);if(c<best)best=c;});if(best===1e9)ok=false;cost+=best;});if(ok&&cost<bestCost){bestCost=cost;bestZ=z;}}
+      state.progression.forEach(ch=>{let best=null,bc=1e9;ch.allV.forEach(v=>{const c=Math.abs(v.minF-bestZ)+(v.open?0.3:0);if(c<bc){bc=c;best=v;}});ch._strat=best||ch.allV[0];});if(state.progression.length)ci.textContent='Zona ~ traste '+bestZ;}
+    else{state.progression.forEach(ch=>ch._strat=ch.allV[0]);}}
+  state.progression.forEach(ch=>{if(!ch.userPicked){const idx=ch.allV.indexOf(ch._strat);if(idx>=0){ch.vIndex=idx;ch._extra=null;}else{ch._extra=ch._strat;}}});
+}
+function fretNear(openPc,pc,nearFret){let b=((pc-openPc)%12+12)%12;if(b+12<=16&&Math.abs(b+12-nearFret)<Math.abs(b-nearFret))b+=12;return b;}
+function shellVoicing(ch,ri){const map=[{r:0,m:2,t:3},{r:1,m:3,t:4},{r:2,m:4,t:5},{r:3,m:4,t:5}][ri];if(!map)return null;
+  let third=null,sev=null,fifth=null,sus=null;
+  ch.pcs.forEach(pc=>{const iv=((pc-ch.rootPc)%12+12)%12;if(iv===3||iv===4)third=pc;else if(iv===9||iv===10||iv===11)sev=pc;else if(iv===6||iv===7||iv===8)fifth=pc;else if(iv===2||iv===5)sus=pc;});
+  const top=third!=null?third:(sus!=null?sus:fifth), mid=sev!=null?sev:(fifth!=null?fifth:top);
+  if(top==null||mid==null)return null;
+  const frets=[-1,-1,-1,-1,-1,-1];const rootFret=((ch.rootPc-pcOf(TUNING[map.r]))%12+12)%12;
+  frets[map.r]=rootFret;frets[map.m]=fretNear(pcOf(TUNING[map.m]),mid,rootFret);frets[map.t]=fretNear(pcOf(TUNING[map.t]),top,rootFret);
+  if(frets[map.m]>16||frets[map.t]>16)return null;return buildVoicing(frets,ch.rootPc);}
+
+/* ===== 9) DIAGRAMAS ===== */
+function diagramSVG(v,size,opts){size=size||'big';opts=opts||{};const capo=v.capo||0;const disp=v.frets.map(f=>f<0?-1:(capo?f-capo:f));
+  const W=size==='big'?172:118,H=size==='big'?212:150;const mL=size==='big'?22:18,mR=size==='big'?16:12,mT=size==='big'?28:24,mB=size==='big'?20:16;
+  const nStr=6,gW=W-mL-mR,gH=H-mT-mB,sGap=gW/(nStr-1);const x=di=>mL+di*sGap;const r=size==='big'?9:7,fs=size==='big'?11:9;
+  const fd=disp.filter(f=>f>0);const minD=fd.length?Math.min(...fd):0;const maxD=fd.length?Math.max(...fd):0;const baseFret=capo?1:((minD===0||minD<=4)?1:minD);
+  const nFrets=Math.max(5,Math.min(7,maxD-baseFret+1));const fGap=gH/nFrets;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;const showNut=baseFret===1;
+  if(capo){s+=`<rect x="${mL-2}" y="${mT-4}" width="${gW+4}" height="5" rx="2.5" fill="#ffb454"/><text x="${mL-6}" y="${mT+fGap*0.7}" font-size="${fs}" fill="#ffb454" text-anchor="end">C${capo}</text>`;}
+  else if(showNut){s+=`<rect x="${mL-1}" y="${mT-3}" width="${gW+2}" height="4" rx="1.5" fill="#cdd6f0"/>`;}
+  else{s+=`<text x="${mL-6}" y="${mT+fGap*0.7}" font-size="${fs}" fill="#9aa6c2" text-anchor="end">${baseFret}fr</text>`;}
+  for(let f=0;f<=nFrets;f++){const y=mT+f*fGap;s+=`<line x1="${mL}" y1="${y}" x2="${mL+gW}" y2="${y}" stroke="#3a445f" stroke-width="1"/>`;}
+  for(let i=0;i<nStr;i++){const xx=mL+i*sGap;s+=`<line x1="${xx}" y1="${mT}" x2="${xx}" y2="${mT+gH}" stroke="#56608a" stroke-width="${i===0||i===5?1.4:1}"/>`;}
+  if(v.barre&&!capo){const row=v.barre.fret-baseFret+1;if(row>=1&&row<=nFrets){const y=mT+(row-0.5)*fGap;const x1=x(v.barre.from),x2=x(v.barre.to);s+=`<rect x="${x1-r}" y="${y-r}" width="${x2-x1+2*r}" height="${2*r}" rx="${r}" fill="#e8ecf5" opacity="0.92"/>`;}}
+  const note=state.labelMode==='note';const nfs=size==='big'?8:6.4;
+  for(let i=0;i<6;i++){const f=disp[i];const xx=x(i);
+    if(f<0){s+=`<text x="${xx}" y="${mT-9}" font-size="${fs+1}" fill="#7c87a8" text-anchor="middle">✕</text>`;}
+    else if(f===0){
+      if(note){s+=`<text x="${xx}" y="${mT-7}" font-size="${nfs}" fill="${v.intervals[i]===0?'#ffd66b':'#cdd6f0'}" text-anchor="middle" font-weight="700">${noteLbl(v.tones[i])}</text>`;}
+      else{s+=`<circle cx="${xx}" cy="${mT-11}" r="${r-3}" fill="none" stroke="#cdd6f0" stroke-width="1.5"/>`;}}
+    else{const row=f-baseFret+1;if(row<1||row>nFrets)continue;const y=mT+(row-0.5)*fGap;const isRoot=v.intervals[i]===0;
+      s+=`<circle cx="${xx}" cy="${y}" r="${r}" fill="${isRoot?'#ffd66b':'#e8ecf5'}" stroke="${isRoot?'#a9801f':'#aeb8d6'}" stroke-width="1"/>`;
+      if(note){s+=`<text x="${xx}" y="${y+nfs*0.36}" font-size="${nfs}" fill="#1a2138" text-anchor="middle" font-weight="700">${noteLbl(v.tones[i])}</text>`;}
+      else{const fg=v.fingers[i];if(fg)s+=`<text x="${xx}" y="${y+fs*0.36}" font-size="${fs}" fill="#1a2138" text-anchor="middle" font-weight="700">${fg}</text>`;}}}
+  if(opts.scale&&!capo){const sc=currentScale();const scPcs=new Set(sc.map(n=>n.pc));const degOf=pc=>{const k=sc.findIndex(n=>n.pc===pc);return k<0?'':String(k+1);};
+    const mi=MODE_INFO[state.mode];const charPc=(mi&&mi.char!=null)?(state.tonicPc+mi.char)%12:-1;
+    const note2=state.labelMode==='note';const sfs=size==='big'?7:5.5;const sr2=Math.max(4,r-2);
+    for(let i=0;i<6;i++){const xx=x(i);const wfs=[];if(baseFret===1)wfs.push(0);for(let ff=baseFret;ff<=baseFret+nFrets-1;ff++)wfs.push(ff);
+      wfs.forEach(wf=>{const pc=pcOf(TUNING[i]+wf);if(!scPcs.has(pc))return;if(v.frets[i]===wf)return;
+        const lbl=note2?noteLbl(pc):degOf(pc);const isChar=pc===charPc;const col=isChar?'#ff9f43':'#3fae6e';const tcol=isChar?'#ffc078':'#8fd9af';
+        if(wf===0){s+=`<text x="${xx}" y="${mT-7}" font-size="${sfs}" fill="${tcol}" text-anchor="middle">${lbl}</text>`;}
+        else{const row=wf-baseFret+1;if(row<1||row>nFrets)return;const y=mT+(row-0.5)*fGap;
+          s+=`<circle cx="${xx}" cy="${y}" r="${sr2}" fill="none" stroke="${col}" stroke-width="${isChar?1.8:1.1}" opacity="0.9"/><text x="${xx}" y="${y+sfs*0.36}" font-size="${sfs}" fill="${tcol}" text-anchor="middle">${lbl}</text>`;}
+      });}}
+  s+='</svg>';return s;}
+function noteLbl(pc){const raw=bestRootName(pc);return state.lang==='es'?esName(raw):raw;}
+const DEG={0:'1',1:'b9',2:'9',3:'b3',4:'3',5:'4',6:'b5',7:'5',8:'#5',9:'6',10:'b7',11:'7'};
+function degreeLegend(v){const seen=new Set(),items=[];for(let i=0;i<6;i++){if(v.tones[i]==null||seen.has(v.tones[i]))continue;seen.add(v.tones[i]);items.push({pc:v.tones[i],iv:v.intervals[i]});}
+  items.sort((a,b)=>a.iv-b.iv);return items.map(o=>`${noteLbl(o.pc)}=<b>${DEG[o.iv]||o.iv}</b>`).join(' · ');}
+function tabSVG(v,compact){const capo=v.capo||0;const disp=v.frets.map(f=>f<0?-1:(capo?f-capo:f));const W=compact?138:190,rowH=compact?13:18,mT=8,mL=18,lines=6,H=mT*2+(lines-1)*rowH;const labels=['e','B','G','D','A','E'];
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;for(let r=0;r<lines;r++){const y=mT+r*rowH;s+=`<line x1="${mL}" y1="${y}" x2="${W-6}" y2="${y}" stroke="#56608a" stroke-width="1"/><text x="3" y="${y+3.5}" font-size="${compact?8:11}" fill="#9aa6c2">${labels[r]}</text>`;}
+  const colX=mL+(compact?22:34);for(let i=0;i<6;i++){const f=disp[i];const r=5-i;const y=mT+r*rowH+3.5;const txt=f<0?'x':String(f);s+=`<rect x="${colX-8}" y="${y-(compact?9:12)}" width="16" height="${compact?12:16}" rx="3" fill="#161b2c"/><text x="${colX}" y="${y}" font-size="${compact?10:12}" fill="${f<0?'#7c87a8':(v.intervals[i]===0?'#ffd66b':'#e8ecf5')}" text-anchor="middle" font-weight="700">${txt}</text>`;}
+  s+='</svg>';return s;}
+
+/* ===== 10) CÍRCULO DE QUINTAS ===== */
+function chordSlot(ch){const minorish=['min','m7','dim','m7b5','dim7'].includes(ch.quality);if(minorish)return{ring:'inner',slot:((ch.rootPc+3)*7)%12};return{ring:'outer',slot:(ch.rootPc*7)%12};}
+function polar(cx,cy,r,slot){const a=(slot*30-90)*Math.PI/180;return [cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+function annularSector(cx,cy,r1,r2,s1,s2){const a1=(s1*30-90)*Math.PI/180,a2=(s2*30-90)*Math.PI/180;const p=(r,a)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];const[x1,y1]=p(r2,a1),[x2,y2]=p(r2,a2),[x3,y3]=p(r1,a2),[x4,y4]=p(r1,a1);const large=(a2-a1)>Math.PI?1:0;return `M${x1},${y1} A${r2},${r2} 0 ${large} 1 ${x2},${y2} L${x3},${y3} A${r1},${r1} 0 ${large} 0 ${x4},${y4} Z`;}
+function circleSVG(){const cx=130,cy=130,Rout=120,Rmid=80,Rin=44;const majR=100,minR=62;
+  let s=`<svg viewBox="0 0 260 260" width="260" height="260">`;
+  // wedge de la tonalidad
+  const centerPc=(state.tonicPc+(MODE_INFO[state.mode]?MODE_INFO[state.mode].relOff:0))%12;const cslot=(centerPc*7)%12;
+  s+=`<path d="${annularSector(cx,cy,Rin,Rout,cslot-1.5,cslot+1.5)}" fill="#5b8cff" opacity="0.13"/>`;
+  // rejilla
+  s+=`<circle cx="${cx}" cy="${cy}" r="${Rout}" fill="none" stroke="#2c3550"/><circle cx="${cx}" cy="${cy}" r="${Rmid}" fill="none" stroke="#2c3550"/><circle cx="${cx}" cy="${cy}" r="${Rin}" fill="none" stroke="#2c3550"/>`;
+  for(let slot=0;slot<12;slot++){const[lx,ly]=polar(cx,cy,Rout,slot+0.5);s+=`<line x1="${cx}" y1="${cy}" x2="${lx}" y2="${ly}" stroke="#222a40" stroke-width="0.6"/>`;}
+  // etiquetas mayores/menores
+  for(let slot=0;slot<12;slot++){
+    const majPc=[0,7,2,9,4,11,6,1,8,3,10,5][slot];
+    const majName=state.lang==='es'?esName(MAJOR_TONICS[majPc]):MAJOR_TONICS[majPc];
+    const minPc=(majPc+9)%12;const minName=(state.lang==='es'?esName(MINOR_TONICS[minPc]):MINOR_TONICS[minPc])+(state.lang==='es'?'m':'m');
+    const[mx,my]=polar(cx,cy,majR,slot);const[nx,ny]=polar(cx,cy,minR,slot);
+    s+=`<text class="cof-maj" data-pc="${majPc}" x="${mx}" y="${my+4}" font-size="12" font-weight="700" fill="#cdd6f0" text-anchor="middle" style="cursor:pointer">${majName}</text>`;
+    s+=`<text class="cof-min" data-pc="${minPc}" x="${nx}" y="${ny+3.5}" font-size="9.5" fill="#8f9bbd" text-anchor="middle" style="cursor:pointer">${minName}</text>`;}
+  // recorrido de la progresión
+  const pts=state.progression.map(ch=>{const sl=chordSlot(ch);const[px,py]=polar(cx,cy,sl.ring==='outer'?majR:minR,sl.slot);return{px,py,ch};});
+  for(let i=0;i<pts.length-1;i++){s+=`<line x1="${pts[i].px}" y1="${pts[i].py}" x2="${pts[i+1].px}" y2="${pts[i+1].py}" stroke="#5b8cff" stroke-width="2" opacity="0.85" marker-end="url(#ah)"/>`;}
+  s=s.replace('<svg viewBox="0 0 260 260" width="260" height="260">','<svg viewBox="0 0 260 260" width="260" height="260"><defs><marker id="ah" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0,0 L6,3.5 L0,7 Z" fill="#5b8cff"/></marker></defs>');
+  pts.forEach((p,i)=>{s+=`<circle cx="${p.px}" cy="${p.py}" r="11" fill="${p.ch.fc}" opacity="0.95" stroke="#0f1320" stroke-width="1.5"/><text x="${p.px}" y="${p.py+4}" font-size="11" font-weight="800" fill="#0f1320" text-anchor="middle">${i+1}</text>`;});
+  s+='</svg>';return s;}
+
+/* ===== 11) RENDER PRINCIPAL ===== */
+function renderAll(){renderBoard();renderCircle();}
+function renderCircle(){document.getElementById('circle').innerHTML=circleSVG();
+  document.querySelectorAll('.cof-maj').forEach(t=>t.onclick=()=>{state.tonicPc=+t.dataset.pc;state.mode='major';syncControls();renderBuilder();renderAll();});
+  document.querySelectorAll('.cof-min').forEach(t=>t.onclick=()=>{state.tonicPc=+t.dataset.pc;state.mode='minor';syncControls();renderBuilder();renderAll();});
+  const note=document.getElementById('cofnote');
+  if(!state.progression.length)note.textContent='Añade acordes para ver el recorrido. Toca un acorde del círculo para cambiar de tonalidad.';
+  else{const outside=state.progression.filter(ch=>{const sl=chordSlot(ch);const c=state.mode==='major'?state.tonicPc:(state.tonicPc+3)%12;const cs=(c*7)%12;let d=((sl.slot-cs)%12+12)%12;if(d>6)d-=12;return Math.abs(d)>1;}).length;
+    note.textContent=outside?(outside+' acorde(s) fuera de la zona: préstamos o señal de modulación.'):'Toda la progresión cae dentro de tu tonalidad.';}
+}
+function renderBoard(){const wrap=document.getElementById('board');wrap.innerHTML='';
+  state.progression.forEach((ch,idx)=>{
+    if(idx>0){const rel=relationship(state.progression[idx-1],ch);const c=document.createElement('div');c.className='conn';
+      c.innerHTML=`<div class="arrow">→</div>${rel.named?`<div class="named">${rel.named}</div>`:''}<div class="mot">${rel.motion}</div><div class="ct">${rel.common} nota${rel.common===1?'':'s'} en común</div>`;wrap.appendChild(c);}
+    const v=currentVoicing(ch);const card=document.createElement('div');card.className='pcard'+(state.playingIdx===idx?' playing':'')+(state.selectedIdx===idx?' sel':'');card.dataset.idx=idx;card.style.setProperty('--fc',ch.fc);
+    card.innerHTML=`<div class="x" data-x="${idx}">×</div><div class="ph"><span class="prom">${ch.rom} ${ch.emo}</span><span class="pnm">${ch.name}</span></div>
+      ${diagramSVG(v,'mini')}<div class="pz">${v?v.type+' · '+v.zone:''}</div>${state.labelMode==='note'&&v?`<div class="pz" style="color:#cdd6f0">${degreeLegend(v)}</div>`:''}${tabSVG(v,true)}
+      <div class="prow"><div class="ic dragh" data-drag="${idx}" title="Arrastra para reordenar">⠿</div><div class="ic" data-play="${idx}">▶</div><div class="ic" data-edit="${idx}" title="Modificar acorde">✎</div></div>`;
+    wrap.appendChild(card);
+  });
+  wrap.querySelectorAll('.pcard').forEach(c=>c.onclick=e=>{if(e.target.closest('.ic')||e.target.closest('.x'))return;const i=+c.dataset.idx;state.selectedIdx=(state.selectedIdx===i?-1:i);renderBoard();});
+  wrap.querySelectorAll('[data-x]').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.dataset.x;state.progression.splice(i,1);if(state.selectedIdx===i)state.selectedIdx=-1;else if(state.selectedIdx>i)state.selectedIdx--;applyStrategy();renderAll();});
+  wrap.querySelectorAll('[data-play]').forEach(b=>b.onclick=e=>{e.stopPropagation();const ch=state.progression[+b.dataset.play];const v=currentVoicing(ch);if(v)strum(v);});
+  wrap.querySelectorAll('[data-edit]').forEach(b=>b.onclick=e=>{e.stopPropagation();openEditor(+b.dataset.edit);});
+  wrap.querySelectorAll('[data-drag]').forEach(h=>h.onpointerdown=e=>{e.preventDefault();e.stopPropagation();startDrag(+h.dataset.drag);});
+}
+/* ===== 11b) ARRASTRAR PARA REORDENAR ===== */
+let dragIdx=-1;
+function startDrag(i){dragIdx=i;state.selectedIdx=-1;document.body.style.userSelect='none';document.addEventListener('pointermove',onDragMove);document.addEventListener('pointerup',endDrag);}
+function onDragMove(e){if(dragIdx<0)return;const el=document.elementFromPoint(e.clientX,e.clientY);const card=el&&el.closest&&el.closest('.pcard');if(!card)return;const ti=+card.dataset.idx;if(isNaN(ti)||ti===dragIdx)return;const it=state.progression.splice(dragIdx,1)[0];state.progression.splice(ti,0,it);dragIdx=ti;renderBoard();const c=document.querySelectorAll('.pcard')[ti];if(c)c.classList.add('dragging');}
+function endDrag(){document.removeEventListener('pointermove',onDragMove);document.removeEventListener('pointerup',endDrag);document.body.style.userSelect='';dragIdx=-1;applyStrategy();renderAll();}
+
+/* ===== 11c) EXPORTAR / IMPORTAR (texto plano, sin memoria) ===== */
+function exportText(){let out='🎸 Guitar Harmony · '+keyLabel(state.tonicPc,state.mode)+'\n';
+  out+='@GH1 key='+state.tonicPc+' mode='+state.mode+' strat='+state.strategy+'\n';
+  state.progression.forEach(ch=>{const v=currentVoicing(ch);const frets=v?v.frets.map(f=>f<0?'x':f).join(','):'';const cap=(v&&v.capo)||0;
+    const q=(ch.quality==='custom'&&ch.base)?('B:'+ch.base+':'+(ch.exts||[]).join(',')):ch.quality;
+    out+=(ch.rom||'')+' | '+ch.name+' | '+ch.rootPc+' | '+q+' | '+frets+' | '+cap+'\n';});
+  return out;}
+function importText(txt){const lines=txt.split('\n').map(l=>l.trim()).filter(Boolean);
+  const kl=lines.find(l=>l.indexOf('@GH1')>=0);let tpc=state.tonicPc,mode=state.mode,strat=state.strategy;
+  if(kl){const a=kl.match(/key=(\d+)/),b=kl.match(/mode=(\w+)/),c=kl.match(/strat=(\w+)/);if(a)tpc=+a[1];if(b&&MODE_INFO[b[1]])mode=b[1];if(c)strat=c[1];}
+  const otpc=state.tonicPc,omode=state.mode;state.tonicPc=tpc;state.mode=mode;
+  const rows=lines.filter(l=>l[0]!=='@'&&l[0]!=='🎸'&&l.split('|').length>=5);const prog=[];
+  rows.forEach(l=>{const p=l.split('|').map(s=>s.trim());const rom=p[0],name=p[1],rootPc=parseInt(p[2]),qcode=p[3],fs=p[4],cap=p[5]?parseInt(p[5])||0:0;
+    if(isNaN(rootPc))return;let base=null,exts=null,quality=qcode,pcs;
+    if(qcode.indexOf('B:')===0){const q=qcode.split(':');base=q[1];exts=(q[2]||'').split(',').filter(Boolean);quality='custom';pcs=new Set((BASE_INT[base]||BASE_INT.maj).map(iv=>(rootPc+iv)%12));exts.forEach(e=>{if(EXT_INT[e]!=null)pcs.add((rootPc+EXT_INT[e])%12);});}
+    else{pcs=new Set((QUAL_INT[quality]||QUAL_INT.maj).map(iv=>(rootPc+iv)%12));}
+    const tok=base?({maj:'maj',min:'min',dim:'dim',aug:'aug',sus4:'maj',sus2:'maj'}[base]||'maj'):quality;
+    const an=analyzeChord(rootPc,tok);
+    const ch={rom:rom||an.rom,func:an.func,fc:an.fc,emo:an.emo,fnLabel:an.fnLabel,why:an.why,rootName:bestRootName(rootPc),rootPc,quality,base,exts,pcs,name:name||''};
+    computeVoicings(ch);
+    const fr=fs.split(',').map(s=>s==='x'?-1:parseInt(s));
+    if(fr.length===6&&fr.every(f=>!isNaN(f))){ch._extra=buildVoicing(fr,rootPc,cap);ch.userPicked=true;}
+    prog.push(ch);});
+  if(!prog.length){state.tonicPc=otpc;state.mode=omode;return false;}
+  state.strategy=strat;state.progression=prog;state.selectedIdx=-1;return true;}
+function openExport(){const txt=exportText();
+  document.getElementById('modalcard').innerHTML=`<div class="ch-head"><span class="big" style="font-size:18px">📋 Exportar progresión</span><button class="close" id="mClose">✕</button></div>
+    <div class="muted" style="margin-bottom:8px;">Copia este texto y guárdalo en una nota. Para recuperarlo en otra sesión, usa 📥 Importar y pégalo. La app no guarda nada.</div>
+    <textarea class="exparea" id="exptext"></textarea>
+    <div class="playrow" style="margin-top:10px;"><button class="btn primary" id="copyBtn">📋 Copiar al portapapeles</button></div>`;
+  document.getElementById('exptext').value=txt;document.getElementById('mClose').onclick=closeEditor;
+  document.getElementById('copyBtn').onclick=()=>{const ta=document.getElementById('exptext');ta.select();try{navigator.clipboard.writeText(ta.value);}catch(e){try{document.execCommand('copy');}catch(_){}}const b=document.getElementById('copyBtn');b.textContent='✓ Copiado';setTimeout(()=>b.textContent='📋 Copiar al portapapeles',1500);};
+  document.getElementById('modal').classList.remove('hidden');}
+function openImport(){
+  document.getElementById('modalcard').innerHTML=`<div class="ch-head"><span class="big" style="font-size:18px">📥 Importar progresión</span><button class="close" id="mClose">✕</button></div>
+    <div class="muted" style="margin-bottom:8px;">Pega el texto que exportaste antes y pulsa Cargar. Reemplazará tu progresión actual.</div>
+    <textarea class="exparea" id="imptext" placeholder="Pega aquí el texto (debe incluir la línea @GH1)…"></textarea>
+    <div class="modinfo" id="impMsg" style="color:#ff9a9a"></div>
+    <div class="playrow" style="margin-top:10px;"><button class="btn primary" id="loadBtn">📥 Cargar</button></div>`;
+  document.getElementById('mClose').onclick=closeEditor;
+  document.getElementById('loadBtn').onclick=()=>{const ok=importText(document.getElementById('imptext').value||'');
+    if(ok){syncControls();fillTonicSelect();fillModKey();const ss=document.getElementById('stratSel');if(ss)ss.value=state.strategy;renderBuilder();applyStrategy();renderAll();closeEditor();}
+    else document.getElementById('impMsg').textContent='No encontré una progresión válida. Asegúrate de pegar el bloque completo (con la línea @GH1).';};
+  document.getElementById('modal').classList.remove('hidden');}
+
+/* ===== 12) EDITOR MODAL ===== */
+let editIdx=-1,editState={filterFret:14,filterType:'all',rootString:'any'};
+function openEditor(idx){editIdx=idx;editState={filterFret:14,filterType:'all',rootString:'any'};renderEditor();document.getElementById('modal').classList.remove('hidden');}
+function closeEditor(){document.getElementById('modal').classList.add('hidden');editIdx=-1;}
+function filteredVoicings(ch,f){const rsi=f.rootString&&f.rootString!=='any'?{'6':0,'5':1,'4':2,'3':3}[f.rootString]:null;
+  return ch.allV.filter(v=>{if(v.maxF>f.filterFret)return false;if(f.filterType==='open'&&!/abierto/.test(v.type))return false;if(f.filterType==='barre'&&v.type!=='cejilla')return false;
+    if(rsi!=null){const lo=v.frets.findIndex(x=>x>=0);if(lo!==rsi)return false;}return true;});}
+const ROM_CHROM=['I','bII','II','bIII','III','IV','bV','V','bVI','VI','bVII','VII'];
+function analyzeChord(rootPc,quality){
+  const dia=diatonicChords();
+  let m=dia.find(c=>c.rootPc===rootPc&&c.quality===quality);
+  if(m)return {rom:m.rom,func:m.func,fc:m.fc,emo:m.emo,fnLabel:m.fnLabel,why:m.why};
+  if(quality==='7'||quality==='maj'||quality==='maj7'){const tgt=dia.find(c=>c.degIndex!==0&&((c.rootPc+7)%12)===rootPc&&c.quality!=='dim'&&c.quality!=='m7b5');
+    if(tgt){const fn=FUNC.secondary;return {rom:'V7/'+tgt.rom,func:'secondary',fc:fn.c,emo:fn.e,fnLabel:'Dominante secundaria',why:'V7 de '+tgt.name+': resuelve en '+tgt.rom+'.'};}}
+  const iv=((rootPc-state.tonicPc)%12+12)%12;const minorish=['min','m7','dim','m7b5','dim7','m6','madd9'].includes(quality);
+  let rom=ROM_CHROM[iv];if(minorish)rom=rom.toLowerCase();const fn=FUNC.borrowed;
+  return {rom,func:'borrowed',fc:fn.c,emo:fn.e,fnLabel:'Fuera de tonalidad',why:'Acorde cromático/prestado respecto a la tonalidad actual. Da color.'};
+}
+const BASE_INT={maj:[0,4,7],min:[0,3,7],dim:[0,3,6],aug:[0,4,8],sus4:[0,5,7],sus2:[0,2,7]};
+const EXT_INT={'6':9,'7':10,'maj7':11,'9':2,'11':5};
+const BASES=[['maj','Mayor'],['min','menor'],['dim','dim'],['aug','aug'],['sus4','sus4'],['sus2','sus2']];
+const EXTS=[['6','6'],['7','7'],['maj7','maj7'],['9','9'],['11','11']];
+function decompose(q){const m={maj:['maj',[]],min:['min',[]],dim:['dim',[]],aug:['aug',[]],sus4:['sus4',[]],sus2:['sus2',[]],'7':['maj',['7']],maj7:['maj',['maj7']],m7:['min',['7']],m7b5:['dim',['7']],dim7:['dim',['6']],'6':['maj',['6']],m6:['min',['6']],add9:['maj',['9']],madd9:['min',['9']],'9':['maj',['7','9']],mmaj7:['min',['maj7']],'7sus4':['sus4',['7']],'7#9':['maj',['7']]}[q]||['maj',[]];return {base:m[0],exts:m[1].slice()};}
+function ensureMods(ch){if(!ch.base){const d=decompose(ch.quality);ch.base=d.base;ch.exts=d.exts;}if(!ch._orig)ch._orig={quality:ch.quality,base:ch.base,exts:ch.exts.slice(),pcs:[...ch.pcs],name:ch.name,rom:ch.rom,func:ch.func,fc:ch.fc,emo:ch.emo,fnLabel:ch.fnLabel,why:ch.why};}
+function buildModName(base,exts){const es=new Set(exts);const L=state.lang==='es';
+  if(base==='dim'){let d=es.has('6')?'dim7':(es.has('7')?(L?' m7b5':'m7b5'):(L?' dim':'dim'));if(es.has('6'))d=(L?' dim7':'dim7');const ex=[];if(es.has('9'))ex.push('9');if(es.has('11'))ex.push('11');return d+(ex.length?'('+ex.join(',')+')':'');}
+  const m={maj:'',min:L?' m':'m',aug:L?' aug':'aug',sus4:'sus4',sus2:'sus2'}[base];let parts=[];
+  if(es.has('maj7'))parts.push(es.has('9')?'maj9':'maj7');else if(es.has('7'))parts.push(es.has('9')?'9':'7');else if(es.has('9'))parts.push('add9');
+  if(es.has('6'))parts.push((es.has('9')&&!es.has('7')&&!es.has('maj7'))?'6/9':'6');
+  if(es.has('11'))parts.push('add11');
+  if(parts.includes('6/9'))parts=parts.filter(p=>p!=='add9'&&p!=='6');
+  return m+parts.join('');}
+function chDisplayName(ch){const root=state.lang==='es'?esName(ch.rootName):ch.rootName;return ch.base?(root+buildModName(ch.base,ch.exts)):chordName(ch.rootName,ch.quality,state.lang);}
+function recalcMods(ch){const bi=BASE_INT[ch.base]||BASE_INT.maj;const pcs=new Set(bi.map(iv=>(ch.rootPc+iv)%12));(ch.exts||[]).forEach(e=>{if(EXT_INT[e]!=null)pcs.add((ch.rootPc+EXT_INT[e])%12);});ch.pcs=pcs;ch.quality='custom';ch.name=chDisplayName(ch);
+  ch.userPicked=false;ch._extra=null;ch.vIndex=0;computeVoicings(ch);
+  if(/^shell/.test(state.strategy)&&ch.allV.length)ch.userPicked=true; // al editar en modo shell, mostrar el voicing completo (con todas las notas)
+  applyStrategy();renderEditor();renderAll();}
+function setBase(ch,b){ensureMods(ch);ch.base=b;const tok={maj:'maj',min:'min',dim:'dim',aug:'aug',sus4:'maj',sus2:'maj'}[b]||'maj';const an=analyzeChord(ch.rootPc,tok);ch.rom=an.rom;ch.func=an.func;ch.fc=an.fc;ch.emo=an.emo;ch.fnLabel=an.fnLabel;ch.why=an.why;recalcMods(ch);}
+function toggleExt(ch,e){ensureMods(ch);const i=ch.exts.indexOf(e);if(i>=0)ch.exts.splice(i,1);else ch.exts.push(e);recalcMods(ch);}
+function revertChord(ch){if(!ch._orig)return;const o=ch._orig;Object.assign(ch,{quality:o.quality,base:o.base,exts:o.exts.slice(),pcs:new Set(o.pcs),name:o.name,rom:o.rom,func:o.func,fc:o.fc,emo:o.emo,fnLabel:o.fnLabel,why:o.why,userPicked:false,_extra:null,vIndex:0});computeVoicings(ch);applyStrategy();renderEditor();renderAll();}
+function renderEditor(){const ch=state.progression[editIdx];if(!ch)return;const cur=editState;const list=filteredVoicings(ch,cur);const voicing=currentVoicing(ch);
+  const notes=[...ch.pcs].map(pc=>({pc,name:state.lang==='es'?esName(bestRootName(pc)):bestRootName(pc),root:pc===ch.rootPc})).sort((a,b)=>(a.root?-1:0)-(b.root?-1:0));
+  if(!ch.base){const d=decompose(ch.quality);ch.base=d.base;ch.exts=d.exts;}
+  let html=`<div class="ch-head"><span class="big">${ch.name}</span><span class="badge" style="background:${ch.fc}">${ch.rom} ${ch.emo}</span><button class="close" id="mClose">✕</button></div>
+    <div class="notes">${notes.map(n=>`<span class="nt ${n.root?'root':''}">${n.name}${n.root?' · fund.':''}</span>`).join('')}</div>
+    <div class="why">${ch.emo} <b>${ch.fnLabel}.</b> ${ch.why}</div>
+    <div class="muted" style="margin:2px 0 4px;">🔧 Base:</div>
+    <div class="transrow" id="baseRow">${BASES.map(([b,l])=>`<button class="tbtn ${ch.base===b?'on':''}" data-b="${b}">${l}</button>`).join('')}</div>
+    <div class="muted" style="margin:8px 0 4px;display:flex;align-items:center;justify-content:space-between;"><span>➕ Añadir (combinables):</span>${ch._orig?'<button class="tbtn" id="revertBtn">↩︎ Volver al original</button>':''}</div>
+    <div class="transrow" id="extRow">${EXTS.map(([e,l])=>`<button class="tbtn ${(ch.exts||[]).includes(e)?'on':''}" data-e="${e}">${l}</button>`).join('')}</div>
+    <div class="playrow"><button class="btn primary" id="mStrum">▶ Rasguear</button><button class="btn" id="mArp">🎵 Arpegio</button><button class="btn" id="mStop">⏹ Parar</button></div>`;
+  if(voicing){html+=`<div class="filters"><div class="seg" id="ftype"><button data-t="all" class="${cur.filterType==='all'?'on':''}">Todas</button><button data-t="open" class="${cur.filterType==='open'?'on':''}">Abiertas</button><button data-t="barre" class="${cur.filterType==='barre'?'on':''}">Cejilla</button></div>
+    <label class="frsel">Hasta traste <input type="range" id="fr" min="3" max="14" value="${cur.filterFret}"> <b id="frv">${cur.filterFret}</b></label>
+    <button class="tbtn ${state.showScale?'on':''}" id="scaleTog" title="Notas de la escala alrededor">🎼 Escala</button></div>
+    <div class="filters"><span class="muted">Tónica en cuerda:</span><div class="seg" id="rsSeg">${[['any','Cualquiera'],['6','6ª'],['5','5ª'],['4','4ª'],['3','3ª']].map(([rs,l])=>`<button data-rs="${rs}" class="${cur.rootString===rs?'on':''}">${l}</button>`).join('')}</div></div>
+    ${state.showScale?`<div class="muted" style="margin:-4px 0 8px;">Círculos verdes huecos = notas de la <b>escala de ${state.lang==='es'?esName(tonicNameFor(state.tonicPc,state.mode)):tonicNameFor(state.tonicPc,state.mode)} ${MODE_INFO[state.mode].label}</b> alrededor del acorde (grado o nota según el toggle del mástil).${voicing.capo?' No disponible con capo.':''}</div>`:''}
+    <div class="maindisp"><div>${diagramSVG(voicing,'big',{scale:state.showScale})}<div class="muted" style="text-align:center;margin-top:2px;">${voicing.type} · zona ${voicing.zone}${voicing.barre?' · cejilla '+voicing.barre.fret:''}</div><div class="muted" style="text-align:center;margin-top:3px;">${degreeLegend(voicing)}</div></div>
+    <div>${tabSVG(voicing)}<div class="muted" style="margin-top:6px;">Tablatura${voicing.capo?' (capo '+voicing.capo+')':''} · e B G D A E</div></div></div>
+    <div class="count">${list.length} formas · toca una para elegirla:</div>
+    <div class="carousel" id="carousel">${list.map(vc=>`<div class="vcard ${vc===voicing?'sel':''}" data-fr="${vc.frets.join('_')}">${diagramSVG(vc,'mini')}<div class="vlabel">${vc.zone}</div></div>`).join('')}</div>`;}
+  document.getElementById('modalcard').innerHTML=html;
+  document.getElementById('mClose').onclick=closeEditor;
+  document.getElementById('mStrum').onclick=()=>{if(voicing)strum(voicing);};
+  document.getElementById('mArp').onclick=()=>{if(voicing)arpeggio(voicing);};
+  {const ms=document.getElementById('mStop');if(ms)ms.onclick=stopAllAudio;}
+  document.querySelectorAll('#baseRow .tbtn').forEach(b=>b.onclick=()=>setBase(ch,b.dataset.b));
+  document.querySelectorAll('#extRow .tbtn').forEach(b=>b.onclick=()=>toggleExt(ch,b.dataset.e));
+  {const rv=document.getElementById('revertBtn');if(rv)rv.onclick=()=>revertChord(ch);}
+  const ft=document.getElementById('ftype');if(ft)ft.querySelectorAll('button').forEach(b=>b.onclick=()=>{cur.filterType=b.dataset.t;renderEditor();});
+  const rss=document.getElementById('rsSeg');if(rss)rss.querySelectorAll('button').forEach(b=>b.onclick=()=>{cur.rootString=b.dataset.rs;const list=filteredVoicings(ch,cur);if(list.length){const idx=ch.allV.indexOf(list[0]);if(idx>=0){ch.vIndex=idx;ch._extra=null;ch.userPicked=true;}}renderEditor();renderAll();});
+  const fr=document.getElementById('fr');if(fr)fr.oninput=()=>{cur.filterFret=+fr.value;document.getElementById('frv').textContent=fr.value;renderEditor();};
+  const sct=document.getElementById('scaleTog');if(sct)sct.onclick=()=>{state.showScale=!state.showScale;renderEditor();renderAll();};
+  const car=document.getElementById('carousel');if(car)car.querySelectorAll('.vcard').forEach(card=>card.onclick=()=>{const idx=ch.allV.findIndex(v=>v.frets.join('_')===card.dataset.fr);if(idx>=0){ch.vIndex=idx;ch._extra=null;}ch.userPicked=true;renderEditor();renderAll();});
+}
+
+/* ===== 12b) GUÍA DE RECURSOS ===== */
+function resourceGuidance(ch){
+  const dia=diatonicChords();const I=dia[0];const get=r=>dia.find(c=>c.rom===r);const cp=x=>({...x,pcs:new Set(x.pcs)});
+  if(ch.func==='secondary'){const tr=ch.rom.split('/')[1];const tgt=get(tr);
+    return {usage:`Colócalo justo <b>antes de su objetivo</b> (${tr}). Crea tensión que "tira" hacia ${tgt?tgt.name:tr}. Patrón del método: <b>I – ${ch.rom} – ${tr}</b>.`,example:[cp(I),cp(ch),tgt?cp(tgt):null].filter(Boolean)};}
+  if(ch.func==='secsecond'){const tr=ch.rom.split('/')[1];const tgt=get(tr);const sd=makeChord((tgt.rootPc+7)%12,'7','V7/'+tr,'secondary',{});
+    return {usage:`Forma una mini cadencia <b>ii – V – ${tr}</b> en la tonalidad del objetivo: ${ch.name} → ${sd.name} → ${tgt.name}.`,example:[cp(ch),cp(sd),cp(tgt)]};}
+  if(ch.func==='sus'){const baseRom=ch.rom.replace('sus4','');const isV=baseRom==='V'||baseRom==='v';const base=get(baseRom);
+    if(isV)return {usage:`Prepara la dominante: <b>Vsus4 → V → I</b>. La 4ª "cuelga" y luego cae a la 3ª.`,example:[cp(ch),base?cp(base):null,cp(I)].filter(Boolean)};
+    return {usage:`Suspensión que pide resolver a su acorde normal${base?(' ('+base.name+')'):''}.`,example:[cp(ch),base?cp(base):null].filter(Boolean)};}
+  if(ch.rom==='bIII')return {usage:`<b>I – bIII – I</b>: el salto a bIII suena estratosférico, distante (sabor "épica de fantasía").`,example:[cp(I),cp(ch),cp(I)]};
+  if(ch.rom==='bVI')return {usage:`Préstamo oscuro. Prueba <b>I – bVI – V – I</b> (o I – bVI – bVII – I).`,example:[cp(I),cp(ch),get('V')?cp(get('V')):null,cp(I)].filter(Boolean)};
+  if(ch.rom==='bVII')return {usage:`Empuje rockero hacia el I. Prueba <b>I – bVII – IV – I</b>.`,example:[cp(I),cp(ch),get('IV')?cp(get('IV')):null,cp(I)].filter(Boolean)};
+  if(ch.rom==='iv')return {usage:`Tras el IV Mayor: <b>IV – iv – I</b>. Ese giro melancólico tan usado.`,example:[get('IV')?cp(get('IV')):null,cp(ch),cp(I)].filter(Boolean)};
+  if(/napolitana|bII/.test(ch.rom))return {usage:`Napolitana: subdominante dramática <b>antes de la dominante</b> (bII – V – i).`,example:[cp(ch),get('v')?cp(get('v')):null,cp(I)].filter(Boolean)};
+  if(/mayorizado/.test(ch.rom)||ch.func==='dominant')return {usage:`El V7 fuerte del menor (de la menor armónica): <b>iv – V7 – i</b>. Resuelve mucho mejor que el v menor.`,example:[get('iv')?cp(get('iv')):null,cp(ch),cp(I)].filter(Boolean)};
+  return {usage:ch.why,example:[cp(ch)]};
+}
+let guideCh=null;
+function openGuidance(ch){guideCh={...ch,pcs:new Set(ch.pcs)};renderGuidance();document.getElementById('modal').classList.remove('hidden');}
+function renderGuidance(){const ch=guideCh;const g=resourceGuidance(ch);
+  const chips=g.example.map((c,i)=>`${i?'<span class="ar">→</span>':''}<div class="gchip" style="--fc:${c.fc}"><div class="gr">${c.rom}</div><div class="gn">${c.name}</div></div>`).join('');
+  document.getElementById('modalcard').innerHTML=`<div class="ch-head"><span class="big">${ch.name}</span><span class="badge" style="background:${ch.fc}">${ch.rom} ${ch.emo}</span><button class="close" id="mClose">✕</button></div>
+    <div class="why">${ch.emo} <b>${ch.fnLabel}.</b> ${ch.why}</div>
+    <div class="usage">💡 <b>Cómo usarlo:</b> ${g.usage}</div>
+    <div class="muted">Ejemplo:</div><div class="gchips">${chips}</div>
+    <div class="playrow"><button class="btn" id="gPlay">▶ Escuchar ejemplo</button><button class="btn" id="gAddOne">➕ Añadir solo ${ch.name}</button><button class="btn primary" id="gAddEx">➕ Insertar el ejemplo</button></div>`;
+  document.getElementById('mClose').onclick=closeEditor;
+  document.getElementById('gPlay').onclick=()=>playSnippet(g.example);
+  document.getElementById('gAddOne').onclick=()=>{addChord({...ch,pcs:new Set(ch.pcs)});closeEditor();};
+  document.getElementById('gAddEx').onclick=()=>{g.example.forEach(c=>{const cc={...c,pcs:new Set(c.pcs)};computeVoicings(cc);state.progression.push(cc);});applyStrategy();renderAll();closeEditor();};
+}
+function playSnippet(chords){stopAllAudio();actx();const t0=actx().currentTime+0.12;const gap=1.0,nd=gap*0.92;chords.forEach((c,i)=>{const vs=c.allV||generateVoicings(c.pcs,c.rootPc);const v=vs[0];if(v)strum(v,t0+i*gap,nd);});}
+function renderMaestroDetail(){
+  const panel=document.getElementById('maestroPanel');if(!panel)return;
+  if(state.builderTab!=='maestros'){panel.style.display='none';return;}
+  const fig=MAESTROS[state.maestro];if(!fig){panel.style.display='none';return;}
+  if(state.maestroSel==null||state.maestroSel>=fig.items.length)state.maestroSel=0;
+  const it=fig.items[state.maestroSel];
+  let chips='';
+  if(it.spec){const chs=it.spec.map(specChord);const tn=state.lang==='es'?esName(tonicNameFor(state.tonicPc,state.mode)):tonicNameFor(state.tonicPc,state.mode);
+    chips=`<div class="muted" style="margin-top:6px;">Acordes en ${tn} ${MODE_INFO[state.mode].label}:</div><div class="gchips">${chs.map((c,i)=>`${i?'<span class="ar">→</span>':''}<div class="gchip" style="--fc:${c.fc}"><div class="gr">${c.rom}</div><div class="gn">${c.name}</div></div>`).join('')}</div>`;}
+  const btns=[];
+  if(it.spec){btns.push('<button class="btn" id="maePlay">▶ Escuchar</button>');btns.push('<button class="btn primary" id="maeAdd">➕ Añadir</button>');}
+  if(it.mode){btns.push(`<button class="btn" id="maeMode">🌗 Poner modo ${MODE_INFO[it.mode].label}</button>`);}
+  panel.innerHTML=`<h2 style="font-size:16px;margin-bottom:2px;">${it.ti}</h2>
+    <div style="margin:2px 0 4px;font-weight:700;color:var(--accent)">${it.grados}</div>${chips}
+    <div class="usage">💡 <b>Por qué transmite eso:</b> ${it.why}</div>
+    ${it.songs?`<div class="usage" style="background:#241f12;border-color:#5a4a1d;color:#e8d9b0;">🎵 <b>Ejemplos reales:</b> ${it.songs}</div>`:''}
+    <div class="playrow">${btns.join('')}</div>${it.spec?'':'<div class="muted">Concepto teórico (sin progresión directa para añadir).</div>'}`;
+  panel.style.display='';
+  const p=document.getElementById('maePlay');if(p)p.onclick=()=>playSnippet(it.spec.map(specChord));
+  const a=document.getElementById('maeAdd');if(a)a.onclick=()=>{it.spec.map(specChord).forEach(c=>{const cc={...c,pcs:new Set(c.pcs)};computeVoicings(cc);state.progression.push(cc);});applyStrategy();renderAll();};
+  const m=document.getElementById('maeMode');if(m)m.onclick=()=>{state.mode=it.mode;syncControls();renderBuilder();renderAll();};
+}
+
+/* ===== 12c) MODULACIÓN ===== */
+function diatonicChordsFor(pc,mode){const sp=state.tonicPc,sm=state.mode;state.tonicPc=pc;state.mode=mode;const r=diatonicChords();state.tonicPc=sp;state.mode=sm;return r;}
+function keyLabel(pc,mode){const nm=tonicNameFor(pc,mode);return (state.lang==='es'?esName(nm):nm)+' '+(MODE_INFO[mode]?MODE_INFO[mode].label:mode);}
+function fillModKey(){const sel=document.getElementById('modKey');const arr=state.modMode==='major'?MAJOR_TONICS:MINOR_TONICS;sel.innerHTML='';arr.forEach((nm,pc)=>{const o=document.createElement('option');o.value=pc;o.textContent=state.lang==='es'?esName(nm):nm;sel.appendChild(o);});sel.value=state.modTarget;}
+function suggestModulation(tp,tm){
+  const aName=keyLabel(state.tonicPc,state.mode);const diaA=diatonicChords();const diaB=diatonicChordsFor(tp,tm);
+  const pref=['ii','IV','vi','iii','I'];const commons=[];
+  diaA.forEach(ca=>{const cb=diaB.find(c=>c.rootPc===ca.rootPc&&c.quality===ca.quality);if(cb)commons.push({ca,cb});});
+  commons.sort((x,y)=>{const ix=pref.indexOf(x.cb.rom),iy=pref.indexOf(y.cb.rom);return (ix<0?9:ix)-(iy<0?9:iy);});
+  let pivot=null,pivA,pivB;if(commons.length){pivot=commons[0].ca;pivA=commons[0].ca.rom;pivB=commons[0].cb.rom;}
+  state.tonicPc=tp;state.mode=tm;
+  const Vb=makeChord((tp+7)%12,'7','V7','dominant',{why:'Dominante de la nueva tonalidad: te mete de lleno en ella.'});
+  const Ib=diatonicChords()[0];
+  const snippet=[];if(pivot){const p=cpChord(pivot);snippet.push(p);}snippet.push(cpChord(Vb));snippet.push(cpChord(Ib));
+  snippet.forEach(c=>computeVoicings(c));state.progression=state.progression.concat(snippet);
+  applyStrategy();syncControls();renderBuilder();renderAll();
+  const bName=keyLabel(tp,tm);
+  document.getElementById('modInfo').innerHTML=pivot
+    ? `✓ Modulación a <b>${bName}</b>: pivote <b>${pivot.name}</b> (es ${pivA} en ${aName} y ${pivB} en ${bName}) → <b>${Vb.name}</b> (V7 de ${bName}) → <b>${Ib.name}</b>. Ya estás en ${bName}.`
+    : `✓ Modulación a <b>${bName}</b>: entrada directa por la dominante → <b>${Vb.name}</b> (V7 de ${bName}) → <b>${Ib.name}</b>. Ya estás en ${bName}.`;
+}
+function cpChord(c){return {...c,pcs:new Set(c.pcs)};}
+
+/* ===== 13) PLAY ===== */
+function playProgression(){if(!state.progression.length)return;stopAllAudio();actx();const bpm=+document.getElementById('bpm').value||90;const dur=(60/bpm)*state.beatsPerChord;const nd=Math.min(dur*1.05,6);const t0=actx().currentTime+0.15;
+  const start=(state.selectedIdx>=0&&state.selectedIdx<state.progression.length)?state.selectedIdx:0;
+  for(let idx=start;idx<state.progression.length;idx++){const ch=state.progression[idx];const v=currentVoicing(ch);const at=t0+(idx-start)*dur;
+    if(v){if(state.playStyle==='strum')strum(v,at,nd);else arpChord(v,at,dur,state.playStyle,bpm);}
+    pendingTimers.push(setTimeout(()=>{state.playingIdx=idx;markPlaying();},(at-actx().currentTime)*1000));}
+  pendingTimers.push(setTimeout(()=>{state.playingIdx=-1;markPlaying();},(t0+(state.progression.length-start)*dur-actx().currentTime)*1000+250));}
+function arpSeq(v,pattern){const s=[];for(let i=0;i<6;i++)if(v.frets[i]>=0)s.push(i);if(s.length<2)return s;
+  if(pattern==='down')return s.slice().reverse();
+  if(pattern==='updown')return s.concat(s.slice(1,-1).reverse());
+  if(pattern==='bass'){const out=[s[0]];for(let k=1;k<s.length;k++){out.push(s[k]);out.push(s[0]);}return out;}
+  return s;}
+function arpChord(v,when,dur,pattern,bpm){const seq=arpSeq(v,pattern);if(!seq.length)return;const step=(60/bpm)/(state.arpRate||3);const n=Math.max(1,Math.floor(dur/step+0.001));const nd=Math.min(step*1.9,dur*0.92);
+  for(let k=0;k<n;k++){const i=seq[k%seq.length];const f=v.frets[i];if(f<0)continue;voiceNote(midiFreq(TUNING[i]+f),when+k*step,nd,0.5);}}
+function markPlaying(){document.querySelectorAll('.pcard').forEach((c,i)=>c.classList.toggle('playing',i===state.playingIdx));}
+
+/* ===== 14) EVENTOS ===== */
+function fillModeSelect(){const sel=document.getElementById('modeSel');sel.innerHTML=MODE_ORDER.map(m=>`<option value="${m}">${MODE_INFO[m].label}</option>`).join('');sel.value=state.mode;}
+function syncControls(){fillTonicSelect();const ms=document.getElementById('modeSel');if(ms)ms.value=state.mode;}
+function fullRefresh(){fillTonicSelect();renderBuilder();renderAll();}
+document.getElementById('tonic').onchange=e=>{state.tonicPc=+e.target.value;renderBuilder();renderAll();};
+document.getElementById('modeSel').onchange=e=>{state.mode=e.target.value;fillTonicSelect();renderBuilder();renderAll();};
+document.getElementById('langSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#langSeg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');state.lang=b.dataset.lang;state.progression.forEach(ch=>ch.name=chDisplayName(ch));fillTonicSelect();fillModKey();renderBuilder();renderAll();});
+document.getElementById('tg7').onclick=function(){this.classList.toggle('on');state.sevenths=this.classList.contains('on');renderBuilder();};
+document.getElementById('timbreSel').onchange=e=>{state.timbre=e.target.value;};
+document.getElementById('labelSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#labelSeg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');state.labelMode=b.dataset.lm;renderAll();if(editIdx>=0)renderEditor();});
+document.getElementById('builderTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#builderTabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');state.builderTab=b.dataset.tab;renderBuilder();});
+document.getElementById('stratSel').onchange=e=>{state.strategy=e.target.value;state.progression.forEach(ch=>ch.userPicked=false);applyStrategy();renderAll();};
+document.getElementById('soundBtn').onclick=function(){const p=document.getElementById('soundPanel');const sh=p.style.display==='none';p.style.display=sh?'flex':'none';this.classList.toggle('on',sh);};
+document.getElementById('playProg').onclick=playProgression;
+document.getElementById('stopProg').onclick=stopAllAudio;
+document.getElementById('durSel').onchange=e=>{state.beatsPerChord=+e.target.value;};
+document.getElementById('playStyle').onchange=e=>{state.playStyle=e.target.value;};
+document.getElementById('arpSpeed').onchange=e=>{state.arpRate=+e.target.value;};
+document.getElementById('clearProg').onclick=()=>{stopAllAudio();state.progression=[];state.selectedIdx=-1;state.capo=0;document.getElementById('capoInfo').textContent='';renderAll();};
+document.getElementById('exportBtn').onclick=()=>{if(state.progression.length)openExport();};
+document.getElementById('importBtn').onclick=openImport;
+document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeEditor();};
+document.getElementById('modModeSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#modModeSeg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');state.modMode=b.dataset.m;fillModKey();});
+document.getElementById('modKey').onchange=e=>{state.modTarget=+e.target.value;};
+document.getElementById('modGo').onclick=()=>suggestModulation(state.modTarget,state.modMode);
+
+fillModeSelect();fillTonicSelect();fillModKey();renderBuilder();renderAll();
+</script>
+</body>
+</html>
